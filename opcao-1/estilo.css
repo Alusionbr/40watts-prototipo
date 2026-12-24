@@ -114,11 +114,6 @@ h1,h2,h3{font-weight:680;font-stretch:112%;line-height:1.06;text-wrap:balance}
 .cores{display:flex;flex-wrap:wrap;gap:8px}
 .cores button{width:44px;height:44px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 1px #b9a5ad;background:var(--c)}
 .cores [aria-pressed=true]{box-shadow:0 0 0 3px var(--vinho)}
-.marca-ajuste{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
-.marca-ajuste label{display:flex;align-items:center;gap:8px;min-height:44px}
-.marca-ajuste input{accent-color:var(--vinho)}
-.marca-ajuste input[type=radio]{width:20px;height:20px}
-.marca-ajuste input[type=range]{width:130px}
 .qtd{display:flex;gap:8px;flex-wrap:wrap}
 .qtd input{width:110px;height:50px;border:1.5px solid #8d757f;border-radius:9px;text-align:center;font-weight:640;font-size:1.125rem}
 .qtd button{height:50px;padding:0 15px;border-radius:9px;background:var(--azulejo);font-weight:600}

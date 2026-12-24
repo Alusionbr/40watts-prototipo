@@ -20,7 +20,7 @@
     </div>
     <button class="lista-enviar" type="submit">Enviar pelo WhatsApp</button>
     <button class="lista-pdf" type="button">Salvar apresentação em PDF</button>
-    <p class="lista-nota">O PDF mostra os brindes com a sua marca, pronto para aprovar com a equipe. Anexe o arquivo da logo na conversa do WhatsApp.</p>
+    <p class="lista-nota">O PDF mostra os brindes com a sua marca, pronto para aprovar com a equipe. Anexe o PDF e o arquivo da logo na conversa do WhatsApp.</p>
   </form>`;
   document.body.append(gaveta);
   const folha = document.createElement('section'); folha.className = 'folha'; folha.setAttribute('aria-hidden', 'true'); document.body.append(folha);
@@ -52,7 +52,8 @@
     if (nome) l.push(`Nome: ${nome}`);
     if (emp) l.push(`Empresa: ${emp}`);
     if (data) l.push(`Preciso até: ${data.split('-').reverse().join('/')}`);
-    l.push('Vou enviar o arquivo da logo nesta conversa.');
+    const mexeu = itens.some(i => (i.tipo === 'kit' ? i.itens : [i]).some(x => Ajuste.alterado(x.id)));
+    l.push(mexeu ? 'Ajustei a posição da logo: vou enviar o PDF com a aplicação e o arquivo da logo nesta conversa.' : 'Vou enviar o arquivo da logo nesta conversa.');
     return l.join('\n');
   }
   function montarFolha() {

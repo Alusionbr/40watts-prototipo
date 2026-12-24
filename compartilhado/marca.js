@@ -99,6 +99,7 @@
     },
     async restaurar(srcPadrao) {
       try { localStorage.removeItem(CHAVE); } catch (e) { /* sem armazenamento */ }
+      if (atual) Ajuste.limpar();
       this._padrao = srcPadrao || this._padrao;
       const i = await carregar(this._padrao);
       publicar({ src: this._padrao, razao: i.naturalWidth / i.naturalHeight, ...PADRAO });
@@ -139,7 +140,10 @@
   window.fotoDe = (p, c) => { const n = `${p.id}-${c.k}.webp`; return window.FOTOS ? FOTOS[n] : `../compartilhado/img/${n}`; };
   window.peca = (p, c, { alt = '', preguica = true, classe = '' } = {}) => {
     const z = p.zona;
-    return `<span class="peca ${classe} ${c.w > c.h ? 'larga' : ''}" style="--w:${c.w};--h:${c.h};--x:${c.cx}%;--y:${z.y}%;--lw:${z.w};--lh:${z.h}">` +
-      `<img src="${fotoDe(p, c)}" width="${c.w}" height="${c.h}" alt="${esc(alt)}" ${preguica ? 'loading="lazy"' : ''} decoding="async"><i class="${c.tinta} ${z.v ? 'v' : ''}"></i></span>`;
+    const t = document.createElement('template');
+    t.innerHTML = `<span class="peca ${classe} ${c.w > c.h ? 'larga' : ''}" data-id="${p.id}" data-cx="${c.cx}" data-cy="${z.y}" data-v="${z.v}" style="--w:${c.w};--h:${c.h};--lw:${z.w};--lh:${z.h}">` +
+      `<img src="${fotoDe(p, c)}" width="${c.w}" height="${c.h}" alt="${esc(alt)}" ${preguica ? 'loading="lazy"' : ''} decoding="async"><i class="${c.tinta}"></i></span>`;
+    Ajuste.aplicar(t.content.firstChild);
+    return t.innerHTML;
   };
 })();

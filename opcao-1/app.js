@@ -66,27 +66,30 @@
   $('#limpar').addEventListener('click', async () => { $('#nome').value = ''; status(''); await Marca.restaurar(LOGO_40W); $('#nome').focus(); });
 
   /* ---------- Ficha do produto ---------- */
-  const ficha = $('#ficha'); let aberto = null;
+  const ficha = $('#ficha'); let aberto = null, alca = null;
   function verFicha(id) {
-    const p = Orcamento.prod(id); aberto = { p, c: corVista(p), tam: 1, original: false, qtd: aberto ? aberto.qtd : 100 };
+    const p = Orcamento.prod(id); aberto = { p, c: corVista(p), qtd: aberto ? aberto.qtd : 100 };
     const junto = CATALOGO.filter(x => x.cat !== p.cat && x.ocasioes.some(o => p.ocasioes.includes(o))).sort((a, b) => b.ocasioes.filter(o => p.ocasioes.includes(o)).length - a.ocasioes.filter(o => p.ocasioes.includes(o)).length);
     const cats = new Set(), tres = junto.filter(x => !cats.has(x.cat) && cats.add(x.cat)).slice(0, 3);
     ficha.innerHTML = `<div class="ficha-corpo"><div class="ficha-palco"></div><div class="ficha-dados">
       <div class="ficha-topo"><div><h2 id="ficha-nome">${esc(p.nome)}</h2><p>Código ${esc(p.cod)}</p></div><button class="fechar" aria-label="Fechar"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
       <fieldset><legend>Cor: <span id="cor-nome"></span></legend><div class="cores">${p.cores.map(c => `<button type="button" data-k="${c.k}" style="--c:${c.ref || c.hex}" aria-label="${esc(c.nome)}"></button>`).join('')}</div></fieldset>
-      <fieldset><legend>Sua marca</legend><div class="marca-ajuste"><label><input type="radio" name="modo" value="1" checked>Gravação em uma cor</label><label><input type="radio" name="modo" value="2">Cores originais</label><label>Tamanho <input type="range" id="tam" min=".5" max="1.4" step=".05" value="1"></label></div></fieldset>
+      <fieldset><legend>Sua marca</legend>${Ajuste.controles(p.id)}</fieldset>
       <fieldset><legend>Quantidade</legend><div class="qtd"><input type="number" id="qtd" min="1" inputmode="numeric" value="${aberto.qtd}" aria-label="Quantidade">${[50, 100, 300, 500].map(n => `<button type="button" data-q="${n}">${n}</button>`).join('')}</div></fieldset>
       <button type="button" class="ficha-somar">Adicionar ao orçamento</button>
       <p class="ficha-desc">${esc(p.desc)}</p>
       <dl><dt>Área de gravação</dt><dd>${esc(p.grav)}</dd>${p.medidas[0] ? `<dt>Altura</dt><dd>${esc(p.medidas[0])}</dd>` : ''}${p.medidas[1] && p.medidas[0] ? `<dt>Largura</dt><dd>${esc(p.medidas[1])}</dd>` : ''}</dl>
       <fieldset><legend>Combina com</legend><div class="junto">${tres.map(x => `<button type="button" data-ver="${x.id}" aria-label="Ver ${esc(x.nome)}">${peca(x, corVista(x))}</button>`).join('')}</div></fieldset>
     </div></div>`;
-    mostrar(); if (!ficha.open) ficha.showModal();
+    if (alca) alca.soltar();
+    alca = Ajuste.ligar(ficha.querySelector('.ficha-palco'), ficha, p.id);
+    if (!ficha.open) ficha.showModal();
+    mostrar();
   }
   function mostrar() {
-    const { p, c, tam, original } = aberto;
-    ficha.querySelector('.ficha-palco').innerHTML = peca(p, c, { alt: `${p.nome} ${c.nome} com a sua marca`, preguica: false, classe: original ? 'original' : '' });
-    ficha.querySelector('.ficha-palco .peca').style.setProperty('--tam', tam);
+    const { p, c } = aberto;
+    ficha.querySelector('.ficha-palco').innerHTML = peca(p, c, { alt: `${p.nome} ${c.nome} com a sua marca`, preguica: false });
+    alca.mostrar();
     ficha.querySelector('#cor-nome').textContent = c.nome.toLowerCase();
     ficha.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === c.k));
   }
@@ -98,7 +101,6 @@
     if (b.dataset.q) { aberto.qtd = +b.dataset.q; ficha.querySelector('#qtd').value = aberto.qtd; }
     if (b.classList.contains('ficha-somar')) { aberto.qtd = Math.max(1, Math.round(+ficha.querySelector('#qtd').value) || 1); ficha.close(); Orcamento.adicionar({ tipo: 'item', id: aberto.p.id, cor: aberto.c.k, qtd: aberto.qtd }); }
   });
-  ficha.addEventListener('input', e => { if (e.target.id === 'tam') { aberto.tam = e.target.value; ficha.querySelector('.ficha-palco .peca').style.setProperty('--tam', aberto.tam); } if (e.target.name === 'modo') { aberto.original = e.target.value === '2'; mostrar(); } });
   ficha.addEventListener('close', desenharGrade);
   document.addEventListener('click', e => { const b = e.target.closest('[data-ver]'); if (b) verFicha(b.dataset.ver); });
 

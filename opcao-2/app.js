@@ -33,6 +33,7 @@
   function desenharTroca() {
     const v = VAOS[vao], p = itens[vao] && Orcamento.prod(itens[vao]);
     $('#troca-titulo').textContent = p ? `Trocar ${p.nome[0].toLowerCase() + p.nome.slice(1)} por` : `Escolha para este vão`;
+    $('#ajustar').hidden = !p;
     $('#troca-lista').innerHTML = v.opcoes.map(id => { const x = Orcamento.prod(id); return `<li><button type="button" data-troca="${id}" aria-pressed="${id === itens[vao]}" aria-label="${esc(x.nome)}" title="${esc(x.nome)}">${peca(x, corNoVao(x, vao))}</button></li>`; }).join('') +
       `<li><button type="button" data-troca="" aria-pressed="${!itens[vao]}">Deixar vazio</button></li>`;
   }
@@ -93,10 +94,23 @@
     const l = CATALOGO.filter(p => t.every(x => semAcento(`${p.nome} ${p.cat} ${p.cod}`).includes(x)));
     $('#prateleiras').innerHTML = [...new Set(l.map(p => p.cat))].sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b)).map(cat => {
       const ps = l.filter(p => p.cat === cat), max = Math.max(...ps.map(p => p.alt));
-      return `<div class="prateleira"><h3>${esc(cat)}</h3><ul>${ps.map(p => { const c = Marca.corDo(p), a = Math.max(.38, Math.sqrt(p.alt / max)) * (c.w > c.h * 1.4 ? .62 : 1); return `<li><div class="pe">${peca(p, c, { alt: '' }).replace('style="', `style="--alt:${a.toFixed(2)};`)}</div><strong>${esc(p.nome)}</strong><button type="button" data-somar="${p.id}" data-cor="${c.k}" aria-label="Adicionar ${esc(p.nome)} ao orçamento">Adicionar</button></li>`; }).join('')}</ul></div>`;
+      return `<div class="prateleira"><h3>${esc(cat)}</h3><ul>${ps.map(p => { const c = Marca.corDo(p), a = Math.max(.38, Math.sqrt(p.alt / max)) * (c.w > c.h * 1.4 ? .62 : 1); return `<li><div class="pe">${peca(p, c, { alt: '' }).replace('style="', `style="--alt:${a.toFixed(2)};`)}</div><strong>${esc(p.nome)}</strong><div class="acoes"><button type="button" data-somar="${p.id}" data-cor="${c.k}" aria-label="Adicionar ${esc(p.nome)} ao orçamento">Adicionar</button><button type="button" data-ajustar="${p.id}" data-cor="${c.k}" aria-label="Ajustar a logo em ${esc(p.nome)}">Ajustar logo</button></div></li>`; }).join('')}</ul></div>`;
     }).join('');
     $('#nada').hidden = !!l.length;
   }
+  /* ---------- Ajuste da logo ---------- */
+  const editor = $('#editor'); let alca = null;
+  function abrirEditor(p, c) {
+    if (alca) alca.soltar();
+    editor.innerHTML = `<div class="editor-corpo"><div class="editor-palco">${peca(p, c, { alt: `${p.nome} com a sua marca`, preguica: false })}</div>
+      <div class="editor-dados"><h2 id="editor-nome">${esc(p.nome)}</h2>${Ajuste.controles(p.id)}<p>Área de gravação do produto: ${esc(p.grav)}</p><button type="button" class="somar">Pronto</button></div></div>`;
+    alca = Ajuste.ligar(editor.querySelector('.editor-palco'), editor, p.id);
+    editor.showModal(); alca.mostrar();
+  }
+  editor.addEventListener('click', e => { if (e.target === editor || e.target.closest('.somar')) editor.close(); });
+  $('#ajustar').addEventListener('click', () => { const p = Orcamento.prod(itens[vao]); abrirEditor(p, corNoVao(p, vao)); });
+  $('#prateleiras').addEventListener('click', e => { const b = e.target.closest('[data-ajustar]'); if (b) { const p = Orcamento.prod(b.dataset.ajustar); abrirEditor(p, Orcamento.corDe(p, b.dataset.cor)); } });
+
   $('#busca').addEventListener('input', prateleiras);
   $('#prateleiras').addEventListener('click', e => { const b = e.target.closest('[data-somar]'); if (b) Orcamento.adicionar({ tipo: 'item', id: b.dataset.somar, cor: b.dataset.cor, qtd: qtd() }); });
 

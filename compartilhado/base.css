@@ -31,8 +31,27 @@ a{color:inherit}
   background-color:var(--tinta);-webkit-mask:var(--marca) center/contain no-repeat;mask:var(--marca) center/contain no-repeat;opacity:.93;pointer-events:none}
 .peca>i.escura{--tinta:#1d1a1c}
 .peca>i.clara{--tinta:#fff}
-:root[data-marca-larga] .peca>i.v{width:calc(var(--lh)*1cqh*var(--tam,1));height:calc(var(--lw)*1cqw*var(--tam,1));transform:translate(-50%,-50%) rotate(-90deg)}
+:root[data-marca-larga] .peca>i.v,.peca>i.pe{width:calc(var(--lh)*1cqh*var(--tam,1));height:calc(var(--lw)*1cqw*var(--tam,1));transform:translate(-50%,-50%) rotate(-90deg)}
 .peca.original>i{-webkit-mask:none;mask:none;background:var(--marca-cor) center/contain no-repeat;opacity:1}
+
+/* Alça para arrastar a marca na foto grande */
+.alca{position:absolute;z-index:3;transform:translate(-50%,-50%);border:2px dashed #fff;outline:1px solid rgb(36 16 25/.55);outline-offset:0;border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.alca:hover,.alca.movendo{background:rgb(255 255 255/.14)}
+.alca.movendo{cursor:grabbing}
+.alca:focus-visible{outline:3px solid #ffc940;outline-offset:2px}
+.regua{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.ajuste-medida{font-size:.9375rem;color:#6d5861}
+.ajuste .interruptor{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit}
+.interruptor::before{content:"";width:42px;height:24px;border-radius:12px;background:radial-gradient(circle at 12px 50%,#fff 8.5px,transparent 9px),#8d757f}
+.interruptor[aria-checked=true]::before{background:radial-gradient(circle at 30px 50%,#fff 8.5px,transparent 9px),#732039}
+.ajuste{display:grid;gap:4px}
+.ajuste-dica{font-weight:600}
+.ajuste-linha{display:flex;flex-wrap:wrap;gap:2px 24px;align-items:center}
+.ajuste label{display:flex;align-items:center;gap:8px;min-height:44px}
+.ajuste input{accent-color:#732039}
+.ajuste input[type=radio]{width:20px;height:20px}
+.ajuste input[type=range]{width:130px}
+.ajuste button{min-height:44px;color:#732039;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 
 /* Lista de orçamento (gaveta) */
 .lista{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100vw);height:100dvh;max-height:none;max-width:none;border:0;padding:0;background:#fff;color:#2a1720;overflow:auto;overscroll-behavior:contain}

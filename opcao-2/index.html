@@ -27,7 +27,7 @@
         <div class="tampa" aria-hidden="true"><i></i></div>
       </div>
       <div class="troca">
-        <div class="troca-topo"><p id="troca-titulo"></p><button type="button" id="ver-tampa" aria-pressed="false">Ver caixa fechada</button></div>
+        <div class="troca-topo"><p id="troca-titulo"></p><span><button type="button" id="ajustar">Ajustar logo</button><button type="button" id="ver-tampa" aria-pressed="false">Ver caixa fechada</button></span></div>
         <ul id="troca-lista"></ul>
       </div>
     </div>
@@ -88,9 +88,12 @@
 </footer>
 <div class="barra"><span id="barra-soma"></span><button type="button" id="barra-somar">Adicionar kit</button><button type="button" data-abrir-lista >Orçamento <span data-contador hidden>0</span></button></div>
 
+<dialog class="editor" id="editor" aria-labelledby="editor-nome"></dialog>
+
 <script src="../compartilhado/logo.js"></script>
 <script src="../compartilhado/produtos.js"></script>
 <script src="../compartilhado/marca.js"></script>
+<script src="../compartilhado/ajuste.js"></script>
 <script src="../compartilhado/orcamento.js"></script>
 <script src="app.js"></script>
 </body>
