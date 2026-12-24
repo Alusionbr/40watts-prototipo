@@ -48,6 +48,7 @@
     const v = new FormData($('#painel')).get('caixa'), r = document.documentElement;
     r.style.setProperty('--caixa', CAIXAS[v]);
     const hex = CAIXAS[v].startsWith('#') ? CAIXAS[v] : Marca.atual.cor;
+    $('.tampa').classList.toggle('original', Marca.contrasta(hex));
     r.style.setProperty('--tampa-tinta', Marca.claridade(hex) > 64 ? (Marca.claridade(Marca.atual.cor) < 60 && v !== 'na cor da marca' ? Marca.atual.cor : '#35121f') : '#fff');
   }
   /* Fecha a tampa, troca o conteúdo e abre de novo */

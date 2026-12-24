@@ -27,6 +27,30 @@
     return m + Math.abs(l1 - l2) * .7 + Math.abs(c1 - c2) * .15;
   }
   function claridade(hex) { return lab(hex)[0]; }
+  /* Duas cores se distinguem quando a claridade difere bem ou a diferença total é grande */
+  function distingue(a, b) { const p = lab(a), q = lab(b); return Math.abs(p[0] - q[0]) > 26 || Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 62; }
+  /* A logo original funciona sobre este fundo? Pelo menos 85% dela precisa aparecer. */
+  const contrasta = hex => { const p = (atual && atual.paleta) || [[PADRAO.cor, 1]]; return p.reduce((s, [c, n]) => s + (distingue(c, hex) ? n : 0), 0) >= .85; };
+
+  /* Cores que compõem a logo, com a proporção de cada uma */
+  function paletaDe(tela) {
+    const d = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data, g = {}; let total = 0;
+    for (let i = 0; i < d.length; i += 12) { if (d[i + 3] < 200) continue; const k = [d[i] >> 5, d[i + 1] >> 5, d[i + 2] >> 5].join(), x = g[k] || (g[k] = [0, 0, 0, 0]); x[0] += d[i]; x[1] += d[i + 1]; x[2] += d[i + 2]; x[3]++; total++; }
+    const l = Object.values(g).filter(x => x[3] / total > .03).sort((a, b) => b[3] - a[3]).slice(0, 8), soma = l.reduce((s, x) => s + x[3], 0);
+    return l.map(x => [rgbHex(x.slice(0, 3).map(v => v / x[3])), x[3] / soma]);
+  }
+  /* Silhueta para gravação em uma cor: partes claras dentro de uma forma escura viram vazado */
+  function silhueta(tela) {
+    const o = tela.getContext('2d').getImageData(0, 0, tela.width, tela.height).data; let cheios = 0, claros = 0;
+    for (let i = 0; i < o.length; i += 4) if (o[i + 3] > 200) { cheios++; if (Math.min(o[i], o[i + 1], o[i + 2]) > 215) claros++; }
+    const claro = claros / (cheios || 1);
+    if (claro < .004 || claro > .7) return tela;
+    const t = document.createElement('canvas'); t.width = tela.width; t.height = tela.height;
+    const c = t.getContext('2d'); c.drawImage(tela, 0, 0);
+    const q = c.getImageData(0, 0, t.width, t.height), d = q.data;
+    for (let i = 0; i < d.length; i += 4) { const m = Math.min(d[i], d[i + 1], d[i + 2]); if (m > 175) d[i + 3] *= Math.max(0, 1 - (m - 175) / 50); }
+    c.putImageData(q, 0, 0); return t;
+  }
 
   function recortar(tela) {
     const { width: w, height: h } = tela, d = tela.getContext('2d').getImageData(0, 0, w, h).data;
@@ -58,10 +82,25 @@
     const q = c.getImageData(0, 0, t.width, t.height), d = q.data, w = t.width, h = t.height;
     /* Fundo chapado (os quatro cantos opacos e iguais) vira transparente. */
     const cantos = [0, w - 1, (h - 1) * w, h * w - 1].map(i => [...d.slice(i * 4, i * 4 + 4)]);
-    const f = cantos[0], chapado = cantos.every(p => p[3] > 240 && Math.hypot(p[0] - f[0], p[1] - f[1], p[2] - f[2]) < 40);
+    const borda = [], f = cantos[0], chapado = cantos.every(p => p[3] > 240 && Math.hypot(p[0] - f[0], p[1] - f[1], p[2] - f[2]) < 40);
     if (chapado) for (let i = 0; i < d.length; i += 4) {
       const dist = Math.hypot(d[i] - f[0], d[i + 1] - f[1], d[i + 2] - f[2]);
       d[i + 3] = Math.min(d[i + 3], Math.max(0, Math.min(255, (dist - 26) * 5)));
+    }
+    /* Tira do contorno o resto da cor do fundo, que apareceria como borda clara */
+    if (chapado) {
+      const a = new Uint8Array(w * h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+      const vazio = (x, y) => x < 0 || y < 0 || x >= w || y >= h || a[y * w + x] < 40;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x; if (a[i] < 1) continue;
+        if (!(vazio(x - 1, y) || vazio(x + 1, y) || vazio(x, y - 1) || vazio(x, y + 1) || vazio(x - 2, y) || vazio(x + 2, y) || vazio(x, y - 2) || vazio(x, y + 2))) continue;
+        let m = null, md = 0; /* cor cheia mais próxima, para dentro da forma */
+        for (let v = -3; v <= 3; v++) for (let u = -3; u <= 3; u++) { const X = x + u, Y = y + v; if (vazio(X, Y)) continue; const j = (Y * w + X) * 4, s = Math.hypot(d[j] - f[0], d[j + 1] - f[1], d[j + 2] - f[2]); if (s > md && a[Y * w + X] > 200) { md = s; m = [d[j], d[j + 1], d[j + 2]]; } }
+        if (!m) continue;
+        const s = Math.hypot(d[i * 4] - f[0], d[i * 4 + 1] - f[1], d[i * 4 + 2] - f[2]);
+        borda.push([i * 4, m, Math.min(255, s / md * 255)]);
+      }
+      borda.forEach(([i, m, al]) => { d[i] = m[0]; d[i + 1] = m[1]; d[i + 2] = m[2]; d[i + 3] = al; });
     }
     c.putImageData(q, 0, 0);
     const grupos = {};
@@ -80,7 +119,7 @@
 
   function publicar(m, guardar) {
     atual = m;
-    raiz.style.setProperty('--marca', `url("${m.src}")`);
+    raiz.style.setProperty('--marca', `url("${m.mono || m.src}")`);
     raiz.style.setProperty('--marca-cor', `url("${m.src}")`);
     raiz.style.setProperty('--cor', m.cor);
     raiz.toggleAttribute('data-marca-larga', m.razao > 1.5);
@@ -88,13 +127,13 @@
     if (guardar) try { localStorage.setItem(CHAVE, JSON.stringify(m)); } catch (e) { /* logo grande demais ou navegação privada */ }
     ouvintes.forEach(f => f(m));
   }
-  const montar = (tela, resto) => ({ src: tela.toDataURL('image/png'), razao: tela.width / tela.height, ...resto });
+  const montar = (tela, resto, paleta = paletaDe(tela), mono = silhueta(tela)) => ({ src: tela.toDataURL('image/png'), mono: mono === tela ? undefined : mono.toDataURL('image/png'), paleta, razao: tela.width / tela.height, ...resto });
 
   window.Marca = {
     get atual() { return atual; },
     aoMudar(f) { ouvintes.push(f); if (atual) f(atual); },
     async iniciar(srcPadrao) {
-      try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && /^data:image\/png/.test(g.src) && /^#[0-9a-f]{6}$/i.test(g.cor)) return publicar(g); } catch (e) { /* segue com a padrão */ }
+      try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && Array.isArray(g.paleta) && /^data:image\/png/.test(g.src) && (!g.mono || /^data:image\/png/.test(g.mono)) && /^#[0-9a-f]{6}$/i.test(g.cor)) return publicar(g); } catch (e) { /* segue com a padrão */ }
       await this.restaurar(srcPadrao);
     },
     async restaurar(srcPadrao) {
@@ -102,7 +141,7 @@
       if (atual) Ajuste.limpar();
       this._padrao = srcPadrao || this._padrao;
       const i = await carregar(this._padrao);
-      publicar({ src: this._padrao, razao: i.naturalWidth / i.naturalHeight, ...PADRAO });
+      publicar({ src: this._padrao, razao: i.naturalWidth / i.naturalHeight, paleta: [[PADRAO.cor, 1]], ...PADRAO });
     },
     async usarNome(nome, cor) {
       nome = nome.trim().slice(0, 28); if (!nome) return;
@@ -126,12 +165,19 @@
       if (atual.texto) return this.usarNome(atual.nome, cor);
       publicar({ ...atual, cor }, !atual.padrao);
     },
-    /* Cor do produto mais próxima da cor da marca */
+    /* Cor do produto mais próxima da cor da marca. Com logo enviada, se nessa cor a logo
+       original sumiria, escolhe a cor mais neutra do produto em que ela aparece bem. */
     corDo(p, cor) {
+      const perto = this.maisProxima(p, cor);
+      if (cor || !atual || !atual.arquivo || contrasta(perto.hex)) return perto;
+      const neutra = c => { const [l, a, b] = lab(c.hex); return Math.hypot(a, b) - l * .3; };
+      return p.cores.filter(c => contrasta(c.hex)).sort((x, y) => neutra(x) - neutra(y))[0] || perto;
+    },
+    maisProxima(p, cor) {
       const alvo = cor || (atual || PADRAO).cor;
       return p.cores.reduce((m, c) => { const d = distancia(alvo, c.ref || c.hex); return d < m.d ? { c, d } : m; }, { c: p.cores[0], d: 1e9 }).c;
     },
-    distancia, claridade
+    distancia, claridade, distingue, contrasta
   };
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -141,8 +187,8 @@
   window.peca = (p, c, { alt = '', preguica = true, classe = '' } = {}) => {
     const z = p.zona;
     const t = document.createElement('template');
-    t.innerHTML = `<span class="peca ${classe} ${c.w > c.h ? 'larga' : ''}" data-id="${p.id}" data-cx="${c.cx}" data-cy="${z.y}" data-v="${z.v}" style="--w:${c.w};--h:${c.h};--lw:${z.w};--lh:${z.h}">` +
-      `<img src="${fotoDe(p, c)}" width="${c.w}" height="${c.h}" alt="${esc(alt)}" ${preguica ? 'loading="lazy"' : ''} decoding="async"><i class="${c.tinta}"></i></span>`;
+    t.innerHTML = `<span class="peca ${classe} ${c.w > c.h ? 'larga' : ''}" data-id="${p.id}" data-cx="${c.cx}" data-cy="${z.y}" data-v="${z.v}" data-hex="${c.hex}" data-tinta="${c.tinta}" style="--w:${c.w};--h:${c.h};--lw:${z.w};--lh:${z.h}">` +
+      `<img src="${fotoDe(p, c)}" width="${c.w}" height="${c.h}" alt="${esc(alt)}" ${preguica ? 'loading="lazy"' : ''} decoding="async"><i></i></span>`;
     Ajuste.aplicar(t.content.firstChild);
     return t.innerHTML;
   };

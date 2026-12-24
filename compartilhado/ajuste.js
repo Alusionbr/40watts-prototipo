@@ -6,7 +6,8 @@
   try { const g = JSON.parse(localStorage.getItem(CHAVE)); if (g && typeof g === 'object' && !Array.isArray(g)) dados = g; } catch (e) { dados = {}; }
   const num = (v, p) => Number.isFinite(+v) ? +v : p;
   const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
-  const de = id => { const a = dados[id] || {}; return { dx: num(a.dx, 0), dy: num(a.dy, 0), tam: limitar(num(a.tam, 1), .4, 1.8), pe: a.pe, original: !!a.original }; };
+  const de = id => { const a = dados[id] || {}; return { dx: num(a.dx, 0), dy: num(a.dy, 0), tam: limitar(num(a.tam, 1), .4, 1.8), pe: a.pe, cor: a.cor === 'original' || /^#[0-9a-f]{6}$/i.test(a.cor) ? a.cor : 'auto' }; };
+  const propria = c => c[0] === '#' && c !== '#ffffff' && c !== '#1d1a1c';
   const vertical = (id, v) => { const a = de(id); return typeof a.pe === 'boolean' ? a.pe : !!v && document.documentElement.hasAttribute('data-marca-larga'); };
 
   function aplicar(el) {
@@ -14,7 +15,10 @@
     el.style.setProperty('--x', limitar(+el.dataset.cx + a.dx, 2, 98) + '%');
     el.style.setProperty('--y', limitar(+el.dataset.cy + a.dy, 2, 98) + '%');
     el.style.setProperty('--tam', a.tam);
-    el.classList.toggle('original', a.original);
+    /* Automática: cores originais quando aparecem bem no produto; senão, branco ou preto */
+    const original = a.cor === 'original' || (a.cor === 'auto' && Marca.contrasta(el.dataset.hex));
+    el.classList.toggle('original', original);
+    el.style.setProperty('--tinta', a.cor[0] === '#' ? a.cor : el.dataset.tinta === 'clara' ? '#fff' : '#1d1a1c');
     i.classList.toggle('pe', a.pe === true);
     i.classList.toggle('v', a.pe === undefined && el.dataset.v === '1');
   }
@@ -69,7 +73,8 @@
     <div class="ajuste-linha"><label>Tamanho <input type="range" data-ajuste="tam" min=".4" max="1.8" step=".05" value="${a.tam}"></label>
       <button type="button" role="switch" class="interruptor" data-ajuste="regua" aria-checked="${reguaLigada}">Régua</button>
       <button type="button" data-ajuste="girar">Girar logo</button><button type="button" data-ajuste="restaurar">Voltar ao padrão</button></div>
-    <div class="ajuste-linha"><label><input type="radio" name="modo" value="1" ${a.original ? '' : 'checked'}>Gravação em uma cor</label><label><input type="radio" name="modo" value="2" ${a.original ? 'checked' : ''}>Cores originais</label></div></div>`; };
+    <p class="ajuste-dica" id="cor-logo">Cor da logo</p><div class="cor-logo" role="radiogroup" aria-labelledby="cor-logo">${[['auto', 'Automática'], ['original', 'Original'], ['#ffffff', 'Branca'], ['#1d1a1c', 'Preta']].map(([v, n]) => `<label><input type="radio" name="modo" value="${v}" ${a.cor === v ? 'checked' : ''}>${n}</label>`).join('')}<label><input type="radio" name="modo" value="outra" ${propria(a.cor) ? 'checked' : ''}>Outra <input type="color" data-ajuste="cor" aria-label="Escolher outra cor" value="${propria(a.cor) ? a.cor : Marca.atual.cor}"></label></div>
+    <p class="ajuste-alerta" role="status" hidden>Esta cor aparece pouco neste produto. Escolha outra ou use a automática.</p></div>`; };
 
   /* Liga a alça de arrastar no palco (elemento com a foto grande) e os controles no painel */
   function ligar(palco, painel, id) {
@@ -90,6 +95,8 @@
       const f = foto(); if (!f) return;
       const l = logo(f), p = palco.getBoundingClientRect(), r = { left: l.x - l.w / 2, top: l.y - l.h / 2, width: l.w, height: l.h };
       const w = Math.max(48, r.width + 14), h = Math.max(48, r.height + 14);
+      const cor = de(id).cor, hex = f.dataset.hex;
+      painel.querySelector('.ajuste-alerta').hidden = cor === 'auto' || (cor === 'original' ? Marca.contrasta(hex) : Marca.distingue(cor, hex));
       tela.hidden = medida.hidden = !reguaLigada;
       if (reguaLigada && p.width) medida.textContent = desenharRegua(tela, palco, f, l, noCentro(f));
       Object.assign(alca.style, { width: w + 'px', height: h + 'px', left: r.left + r.width / 2 - p.left + 'px', top: r.top + r.height / 2 - p.top + 'px' });
@@ -107,14 +114,15 @@
     const caixa = painel.querySelector('.ajuste');
     caixa.addEventListener('input', e => {
       if (e.target.dataset.ajuste === 'tam') mudar(id, { tam: +e.target.value });
-      if (e.target.name === 'modo') mudar(id, { original: e.target.value === '2' });
+      if (e.target.name === 'modo') mudar(id, { cor: e.target.value === 'outra' ? caixa.querySelector('[data-ajuste=cor]').value : e.target.value });
+      if (e.target.dataset.ajuste === 'cor') { caixa.querySelector('[value=outra]').checked = true; mudar(id, { cor: e.target.value }); }
       posicionar();
     });
     caixa.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.ajuste === 'regua') { reguaLigada = !reguaLigada; b.setAttribute('aria-checked', reguaLigada); try { localStorage.setItem('40w-regua', reguaLigada ? '1' : '0'); } catch (x) { /* vale só nesta visita */ } }
       if (b.dataset.ajuste === 'girar') mudar(id, { pe: !vertical(id, foto().dataset.v === '1') });
-      if (b.dataset.ajuste === 'restaurar') { restaurar(id); caixa.querySelector('[data-ajuste=tam]').value = 1; caixa.querySelector('[value="1"][name=modo]').checked = true; }
+      if (b.dataset.ajuste === 'restaurar') { restaurar(id); caixa.querySelector('[data-ajuste=tam]').value = 1; caixa.querySelector('[value=auto]').checked = true; }
       posicionar();
     });
     const obs = new ResizeObserver(posicionar); obs.observe(palco);

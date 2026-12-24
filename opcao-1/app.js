@@ -10,11 +10,13 @@
   /* ---------- Palco ---------- */
   const FILA = [['bone-poliester-aba-curva-com-tela', .42, 'marca'], ['mochila-poliester-21l', 1, 'marca'], ['copo-inox-parede-dupla-470ml', .56, 'marca'], ['garrafa-termica-500ml-3', .84, 'marca'], ['caderneta-pu-11', .68, 'preto'], ['caneca-termica-12l-9', .86, 'branco'], ['caneca-parede-dupla-450ml', .42, 'marca'], ['sacola-de-lona-e-cortica', .92, 'marca']];
   const FILA_CEL = [['garrafa-termica-500ml-3', .86, 'marca'], ['mochila-poliester-21l', 1, 'marca'], ['copo-inox-parede-dupla-470ml', .56, 'marca'], ['caderneta-pu-11', .66, 'preto']];
+  /* Com logo enviada, estas peças ficam claras para as cores originais aparecerem */
+  const CLARAS = ['copo-inox-parede-dupla-470ml', 'caneca-parede-dupla-450ml', 'sacola-de-lona-e-cortica'];
   const TOM = { preto: '#0c0d0f', branco: '#eeeeee' };
   const celular = matchMedia('(max-width:760px)');
-  const colocar = ([id, alt, tom]) => { const p = Orcamento.prod(id); return peca(p, Marca.corDo(p, TOM[tom]), { preguica: false }).replace('style="', `style="--alt:${alt};`); };
+  const colocar = ([id, alt, tom]) => { const p = Orcamento.prod(id); return peca(p, Marca.corDo(p, TOM[tom] || Marca.atual.cor), { preguica: false }).replace('style="', `style="--alt:${alt};`); };
   async function desenharPalco(m) {
-    const fila = $('#fila'), novo = (celular.matches ? FILA_CEL : FILA).map(colocar).join('');
+    const fila = $('#fila'), novo = (celular.matches ? FILA_CEL : FILA).map(x => m.arquivo && CLARAS.includes(x[0]) ? [x[0], x[1], 'branco'] : x).map(colocar).join('');
     const pre = document.createElement('div'); pre.innerHTML = novo;
     await Promise.all([...pre.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
     if (Marca.atual !== m) return;
@@ -59,7 +61,7 @@
   $('#arquivo').addEventListener('change', async e => {
     const a = e.target.files[0]; if (!a) return;
     status('Aplicando sua logo...');
-    try { await Marca.usarArquivo(a); $('#nome').value = ''; status('Logo aplicada em todos os brindes, na cor mais próxima da sua marca.'); if (celular.matches) $('#fila').scrollIntoView({ block: 'end' }); } catch (x) { status(x.message, true); }
+    try { await Marca.usarArquivo(a); $('#nome').value = ''; status('Logo aplicada nas cores originais. Onde ela sumiria no produto, usamos branco ou preto.'); if (celular.matches) $('#fila').scrollIntoView({ block: 'end' }); } catch (x) { status(x.message, true); }
     e.target.value = '';
   });
   let espera; $('#cor').addEventListener('input', e => { clearTimeout(espera); espera = setTimeout(() => Marca.usarCor(e.target.value), 180); });
