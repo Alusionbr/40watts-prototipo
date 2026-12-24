@@ -1,0 +1,85 @@
+/* Base comum às duas opções: fontes, reset, peça com marca aplicada e lista de orçamento */
+@font-face{font-family:Archivo;src:url(fontes/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:Jost;src:url(fontes/jost.woff2) format("woff2");font-weight:300 700;font-display:swap}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body,h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+img{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit}
+[hidden]{display:none!important}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--foco,#732039);outline-offset:3px}
+
+/* Faixa da apresentação: troca entre as duas versões. Remover no site definitivo. */
+:root{--faixa:48px}
+.versoes{position:sticky;top:0;z-index:30;height:var(--faixa);display:flex;align-items:center;justify-content:center;gap:6px;background:#241019;color:#fff;font:500 1rem/1 Archivo,Arial,sans-serif;--foco:#ffc940}
+.versoes span{margin-right:12px}
+.versoes a{height:38px;padding:0 18px;display:flex;align-items:center;border-radius:19px;text-decoration:none;color:#fff}
+.versoes a:hover{background:#4a2836}
+.versoes [aria-current]{background:#ffc940;color:#241019;font-weight:650}
+@media (max-width:480px){.versoes span{display:none}.versoes a{flex:1;justify-content:center}.versoes{padding:0 10px}}
+
+/* Peça: foto recortada + marca. A marca vem da variável --marca definida em marca.js,
+   por isso trocar a logo atualiza todos os produtos da página de uma vez. */
+.peca{position:relative;display:block;container-type:size;aspect-ratio:var(--w)/var(--h)}
+.peca>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.peca>i{position:absolute;left:var(--x);top:var(--y);width:calc(var(--lw)*1cqw*var(--tam,1));height:calc(var(--lh)*1cqh*var(--tam,1));transform:translate(-50%,-50%);
+  background-color:var(--tinta);-webkit-mask:var(--marca) center/contain no-repeat;mask:var(--marca) center/contain no-repeat;opacity:.93;pointer-events:none}
+.peca>i.escura{--tinta:#1d1a1c}
+.peca>i.clara{--tinta:#fff}
+:root[data-marca-larga] .peca>i.v{width:calc(var(--lh)*1cqh*var(--tam,1));height:calc(var(--lw)*1cqw*var(--tam,1));transform:translate(-50%,-50%) rotate(-90deg)}
+.peca.original>i{-webkit-mask:none;mask:none;background:var(--marca-cor) center/contain no-repeat;opacity:1}
+
+/* Lista de orçamento (gaveta) */
+.lista{position:fixed;inset:0 0 0 auto;margin:0;width:min(480px,100vw);height:100dvh;max-height:none;max-width:none;border:0;padding:0;background:#fff;color:#2a1720;overflow:auto;overscroll-behavior:contain}
+.lista::backdrop{background:rgb(42 16 27/.55)}
+.lista[open]{animation:gaveta .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes gaveta{from{transform:translateX(100%)}}
+.lista form{padding:22px clamp(18px,5vw,28px) 28px;display:grid;gap:18px}
+.lista header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.lista h2{font-size:1.5rem;font-weight:650;line-height:1.15}
+.lista .fechar,.fechar{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:50%}
+.lista .fechar:hover,.fechar:hover{background:#f1ecef}
+.lista-itens{display:grid}
+.lista-itens li{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #e6dde1}
+.lista-foto{height:76px;display:grid;place-items:center}
+.lista-foto .peca{height:76px;max-width:72px}
+.lista-itens strong{display:block;font-weight:600;line-height:1.25}
+.lista-itens small{display:block;color:#6d5861;font-size:.875rem;margin-top:2px}
+.lista-itens input{width:84px;height:44px;border:1px solid #b9a5ad;border-radius:8px;text-align:center;background:#fff}
+.lista-itens .tirar{display:block;margin:4px auto 0;font-size:.875rem;color:#6d5861;text-decoration:underline;min-height:28px}
+.lista-campos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lista-campos label{display:grid;gap:5px;font-size:.9375rem;font-weight:550}
+.lista-campos label.toda{grid-column:1/-1}
+.lista-campos input{height:46px;border:1px solid #b9a5ad;border-radius:8px;padding:0 12px;width:100%;font-weight:400;background:#fff}
+.lista-enviar{min-height:54px;border-radius:10px;background:#157347;color:#fff;font-weight:650;font-size:1.0625rem}
+.lista-enviar:hover{background:#0f5c38}
+.lista-pdf{min-height:46px;border-radius:10px;border:1px solid #732039;color:#732039;font-weight:600}
+.lista-pdf:hover{background:#fbf2f5}
+.lista-nota{font-size:.9375rem;color:#6d5861;line-height:1.45}
+.lista-vazia{padding:32px 0;line-height:1.5}
+.aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;background:#2a1720;color:#fff;border-radius:10px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 10px 30px rgb(42 16 27/.35);width:max-content;max-width:calc(100vw - 24px)}
+.aviso button{min-height:44px;padding:0 14px;border-radius:7px;background:#ffc940;color:#2a1720;font-weight:650;white-space:nowrap}
+
+/* Folha de apresentação para PDF/impressão */
+.folha{display:none}
+@page{margin:14mm}
+@media print{
+  body>*:not(.folha){display:none!important}
+  body{background:#fff!important}
+  .folha{display:block;color:#2a1720;font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .folha header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #732039;padding-bottom:12pt;margin-bottom:14pt}
+  .folha header img{height:42pt}
+  .folha h1{font-size:19pt}
+  .folha ul{display:grid;grid-template-columns:repeat(3,1fr);gap:14pt}
+  .folha li{break-inside:avoid;text-align:center}
+  .folha .quadro{height:150pt;display:grid;place-items:center;background:#f4f0f2;margin-bottom:6pt}
+  .folha .quadro .peca{height:134pt}
+  .folha .quadro .peca.larga{height:auto;width:134pt}
+  .folha footer{margin-top:18pt;font-size:9.5pt}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

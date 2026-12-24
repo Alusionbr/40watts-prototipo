@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>40 Watts Brindes | Monte seu kit personalizado</title>
+<meta name="description" content="Escolha a ocasião, veja o kit montado na caixa com a sua marca e peça orçamento pelo WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f2dcdd">
+<link rel="icon" href="../compartilhado/img/logo-40watts.png">
+<link rel="stylesheet" href="../compartilhado/base.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<nav class="versoes" aria-label="Versões da proposta"><span>Proposta de novo site</span><a href="../opcao-1/">Versão 1</a><a href="../opcao-2/" aria-current="page">Versão 2</a></nav>
+<header class="topo">
+  <a href="#kit" class="topo-logo"><img src="../compartilhado/img/logo-40watts.png" width="996" height="456" alt="40 Watts Brindes"></a>
+  <nav aria-label="Principal"><a href="#kit">Montar kit</a><a href="#avulsos">Brindes avulsos</a><a href="#empresa">A 40 Watts</a><a href="#contato">Contato</a></nav>
+  <button class="topo-lista" data-abrir-lista>Orçamento <span data-contador hidden>0</span></button>
+</header>
+
+<main>
+  <section class="montador" id="kit">
+    <div class="cena">
+      <div class="conjunto" id="conjunto">
+        <div class="caixa" id="caixa"></div>
+        <div class="tampa" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="troca">
+        <div class="troca-topo"><p id="troca-titulo"></p><button type="button" id="ver-tampa" aria-pressed="false">Ver caixa fechada</button></div>
+        <ul id="troca-lista"></ul>
+      </div>
+    </div>
+
+    <form class="painel" id="painel">
+      <h1>Escolha a ocasião. O&nbsp;kit já vem montado.</h1>
+      <fieldset class="ocasioes"><legend class="so-leitor">Ocasião</legend>
+        <label><input type="radio" name="ocasiao" value="boas-vindas" checked><span>Boas-vindas ao time</span></label>
+        <label><input type="radio" name="ocasiao" value="clientes"><span>Presente para clientes</span></label>
+        <label><input type="radio" name="ocasiao" value="eventos"><span>Feiras e eventos</span></label>
+        <label><input type="radio" name="ocasiao" value="fim-de-ano"><span>Fim de ano</span></label>
+      </fieldset>
+      <div class="campo">
+        <label for="nome">Sua marca</label>
+        <div class="linha"><input id="nome" maxlength="28" placeholder="Nome da empresa" autocomplete="organization"><button type="button" id="aplicar">Aplicar</button></div>
+        <div class="linha extra">
+          <label class="enviar"><input id="arquivo" class="so-leitor" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span>Enviar logo</span></label>
+          <label class="cor"><input id="cor" type="color" value="#732039"><span>Cor da marca</span></label>
+          <button type="button" id="limpar" hidden>Voltar ao início</button>
+        </div>
+        <p id="status" role="status"></p>
+      </div>
+      <fieldset class="campo"><legend>Cor da caixa</legend><div class="caixas">
+        <label><input type="radio" name="caixa" value="na cor da marca" checked><span style="--c:var(--cor)">Da marca</span></label>
+        <label><input type="radio" name="caixa" value="kraft"><span style="--c:#c69a6b">Kraft</span></label>
+        <label><input type="radio" name="caixa" value="preta"><span style="--c:#232022">Preta</span></label>
+        <label><input type="radio" name="caixa" value="branca"><span style="--c:#fbf9f8">Branca</span></label>
+      </div></fieldset>
+      <div class="campo quantos">
+        <label for="qtd">Quantos kits?</label>
+        <div class="passo"><button type="button" data-soma="-10" aria-label="Menos 10 kits">&minus;</button><input id="qtd" type="number" min="1" value="50" inputmode="numeric"><button type="button" data-soma="10" aria-label="Mais 10 kits">+</button></div>
+        <p id="soma" role="status"></p>
+      </div>
+      <button class="somar" type="submit">Adicionar kit ao orçamento</button>
+    </form>
+  </section>
+
+  <section class="avulsos" id="avulsos">
+    <div class="avulsos-topo"><h2>Ou leve só o que precisa</h2><label class="busca"><span class="so-leitor">Buscar brindes</span><input id="busca" type="search" placeholder="Buscar brinde ou código"></label></div>
+    <div id="prateleiras"></div>
+    <p id="nada" hidden>Nenhum brinde desta amostra tem esse nome. Tente “garrafa”, “caderno” ou “mochila”.</p>
+    <p class="amostra">Amostra do catálogo, que tem mais de 10.000 produtos.</p>
+  </section>
+
+  <section class="empresa" id="empresa">
+    <img src="../compartilhado/img/kits-prontos.jpg" width="570" height="392" alt="Kits de churrasco, queijo e vinho, escritório e integração em caixas personalizadas" loading="lazy">
+    <div><h2>Um só fornecedor, da ideia à entrega</h2>
+    <p>A 40 Watts desenvolve o produto, personaliza, cria a embalagem, monta os kits e cuida da logística. São mais de 3.500 opções de kits, com envio para todo o Brasil.</p>
+    <a href="https://wa.me/5511976778266" target="_blank" rel="noopener">Falar com a equipe no WhatsApp</a></div>
+  </section>
+</main>
+
+<footer class="rodape" id="contato">
+  <img src="../compartilhado/img/logo-40watts.png" width="996" height="456" alt="40 Watts Brindes">
+  <address><strong>São Paulo</strong><br>Rua Barão de Jaceguai, 1414, sala 142<br>Campo Belo, 04606-000<br><a href="tel:+551135891957">(11) 3589-1957</a><br>WhatsApp (11) 97677-8266</address>
+  <address><strong>Florianópolis</strong><br>Rua Vereador Osni Ortiga, 3177, casa 23<br>Porto da Lagoa, 88062-451<br>WhatsApp (48) 9194-7048</address>
+  <p>Segunda a sexta, das 8h às 18h.<br>As imagens com a sua marca são simulações.</p>
+</footer>
+<div class="barra"><span id="barra-soma"></span><button type="button" id="barra-somar">Adicionar kit</button><button type="button" data-abrir-lista >Orçamento <span data-contador hidden>0</span></button></div>
+
+<script src="../compartilhado/logo.js"></script>
+<script src="../compartilhado/produtos.js"></script>
+<script src="../compartilhado/marca.js"></script>
+<script src="../compartilhado/orcamento.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

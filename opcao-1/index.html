@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>40 Watts Brindes | Sua marca em cada brinde</title>
+<meta name="description" content="Envie sua logo, veja a marca aplicada nos brindes e peça orçamento pelo WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#732039">
+<link rel="icon" href="../compartilhado/img/logo-40watts.png">
+<link rel="stylesheet" href="../compartilhado/base.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pular" href="#catalogo">Ir para o catálogo</a>
+<nav class="versoes" aria-label="Versões da proposta"><span>Proposta de novo site</span><a href="../opcao-1/" aria-current="page">Versão 1</a><a href="../opcao-2/">Versão 2</a></nav>
+<header class="topo">
+  <a class="topo-logo" href="#inicio"><img src="../compartilhado/img/logo-40watts.png" width="996" height="456" alt="40 Watts Brindes"></a>
+  <form class="busca" role="search">
+    <label class="so-leitor" for="busca">Buscar brindes</label>
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L18 18"/></svg>
+    <input id="busca" type="search" placeholder="Busque por garrafa, mochila ou código" autocomplete="off">
+  </form>
+  <a class="topo-tel" href="tel:+551135891957">(11) 3589-1957</a>
+  <button class="topo-lista" data-abrir-lista>Orçamento <span data-contador hidden>0</span></button>
+</header>
+
+<main id="inicio">
+  <section class="palco" aria-label="Prove sua marca nos brindes">
+    <div class="palco-texto">
+      <h1>Sua marca em cada brinde, antes de pedir.</h1>
+      <div class="provador">
+        <form id="form-nome">
+          <label for="nome">Digite o nome da sua empresa</label>
+          <div class="provador-linha"><input id="nome" maxlength="28" autocomplete="organization" placeholder="Nome da empresa" required><button type="submit">Aplicar</button></div>
+        </form>
+        <div class="provador-extra">
+          <label class="enviar"><input id="arquivo" class="so-leitor" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"><span>Enviar minha logo</span></label>
+          <label class="cor"><input id="cor" type="color" value="#732039"><span>Cor da marca</span></label>
+          <button type="button" id="limpar" hidden>Voltar ao início</button>
+        </div>
+        <p id="provador-status" role="status"></p>
+      </div>
+    </div>
+    <div class="fila" id="fila" aria-hidden="true"></div>
+  </section>
+
+  <section class="catalogo" id="catalogo">
+    <nav class="categorias" aria-label="Categorias" id="categorias"></nav>
+    <div class="frase">
+      <p>Quero brindes para
+        <label><span class="so-leitor">Ocasião</span><select id="ocasiao"><option value="">qualquer ocasião</option><option value="boas-vindas">boas-vindas ao time</option><option value="eventos">feiras e eventos</option><option value="clientes">presentear clientes</option><option value="fim-de-ano">o fim de ano</option><option value="time">o dia a dia da equipe</option></select></label>
+        na cor <label><span class="so-leitor">Cor</span><select id="tom"><option value="marca">da minha marca</option><option value="#0b3a86">azul</option><option value="#c5161d">vermelha</option><option value="#0c0d0f">preta</option><option value="#eeeeee">branca</option><option value="#f28a1a">laranja</option><option value="#2c8c2c">verde</option><option value="#ec8fb0">rosa</option></select></label>
+      </p>
+      <p class="frase-total" id="total" role="status"></p>
+    </div>
+    <ul class="grade" id="grade"></ul>
+    <div class="vazio" id="vazio" hidden><p>Nenhum brinde desta amostra combina com a busca.</p><button type="button" id="limpar-filtros">Ver todos os brindes</button></div>
+  </section>
+
+  <section class="servicos">
+    <div class="servicos-texto">
+      <h2>Do brinde avulso ao kit montado e entregue</h2>
+      <p>A 40 Watts cuida do projeto inteiro. Você aprova a marca aplicada e a equipe segue com a produção.</p>
+      <ul><li>Brindes personalizados</li><li>Press kits</li><li>Embalagens</li><li>Desenvolvimento de produtos</li><li>Manuseio</li><li>Logística</li></ul>
+    </div>
+    <div class="servicos-kit" id="conjunto" aria-hidden="true"></div>
+  </section>
+
+  <section class="passos">
+    <h2>Como pedir</h2>
+    <ol>
+      <li><h3>Prove sua marca</h3><p>Digite o nome ou envie a logo. Os brindes aparecem na cor mais próxima da sua.</p></li>
+      <li><h3>Monte o orçamento</h3><p>Escolha cor e quantidade. Salve o PDF para aprovar com a equipe.</p></li>
+      <li><h3>Envie pelo WhatsApp</h3><p>A lista chega organizada, com códigos e cores, e a 40 Watts responde com a proposta.</p></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div><h2>Fale com a 40 Watts</h2><a class="rodape-whats" href="https://wa.me/5511976778266" target="_blank" rel="noopener">WhatsApp (11) 97677-8266</a><p>Segunda a sexta, das 8h às 18h</p></div>
+  <address><strong>São Paulo</strong><br>Rua Barão de Jaceguai, 1414, sala 142<br>Campo Belo, 04606-000<br><a href="tel:+551135891957">(11) 3589-1957</a></address>
+  <address><strong>Florianópolis</strong><br>Rua Vereador Osni Ortiga, 3177, casa 23<br>Porto da Lagoa, 88062-451<br>WhatsApp (48) 9194-7048</address>
+  <p class="rodape-nota">As imagens com a sua marca são simulações. Cores e medidas podem variar conforme o fabricante.</p>
+</footer>
+
+<div class="barra"><a href="#inicio">Trocar marca</a><button data-abrir-lista>Orçamento <span data-contador hidden>0</span></button></div>
+
+<dialog class="ficha" id="ficha" aria-labelledby="ficha-nome"></dialog>
+
+<script src="../compartilhado/logo.js"></script>
+<script src="../compartilhado/produtos.js"></script>
+<script src="../compartilhado/marca.js"></script>
+<script src="../compartilhado/orcamento.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

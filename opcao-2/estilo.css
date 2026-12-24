@@ -1,0 +1,128 @@
+/* Opção 2, "A caixa": o site abre com um kit pronto. Rosa claro e vinho da 40 Watts; a caixa leva a cor do visitante. */
+:root{--cor:#732039;--vinho:#6b1c35;--rosa:#f2dcdd;--rosa-claro:#fbf1f1;--texto:#35121f;--suave:#754f5b;--luz:#ffb938;--lado:clamp(18px,4vw,64px);--caixa:var(--cor);--foco:#6b1c35}
+body{font:400 1.125rem/1.5 Jost,Futura,"Century Gothic",sans-serif;color:var(--texto);background:#fff}
+h1,h2,h3{font-weight:500;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;color:var(--vinho)}
+.topo{position:absolute;z-index:10;inset:var(--faixa) 0 auto;display:flex;align-items:center;padding:18px var(--lado);gap:36px}
+.topo-logo img{height:58px;width:auto}
+.topo nav{display:flex;gap:30px}
+.topo nav a{text-decoration:none;min-height:44px;display:flex;align-items:center}
+.topo nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.topo-lista{margin-left:auto;height:48px;padding:0 22px;background:var(--vinho);color:#fff;border-radius:6px;font-weight:500}
+.topo-lista:hover{background:#4c1225}
+[data-contador]{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--luz);color:var(--texto);margin-left:6px;padding:0 6px;font-size:.9375rem}
+
+.montador{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(380px,1fr);min-height:calc(100svh - var(--faixa))}
+.cena{position:relative;overflow:hidden;padding:96px var(--lado) 22px;display:flex;flex-direction:column;gap:20px;justify-content:space-between;
+  background:radial-gradient(60% 62% at 52% 46%,#fff3e0 0,#f8e2dc 48%,transparent 100%),var(--rosa)}
+.conjunto{position:relative;flex:1;display:grid;place-items:center;container-type:size;min-height:320px}
+.caixa,.tampa{width:min(88cqw,122cqh);aspect-ratio:1.42;grid-area:1/1}
+/* Caixa vista de cima: parede, berço claro e um vão para cada peça */
+.caixa{position:relative;padding:2.1%;display:grid;gap:1.7%;grid-template:1fr 1fr/1.02fr 1.75fr .5fr 1.5fr;border-radius:5px;
+  background:var(--caixa);box-shadow:inset 0 0 0 2px rgb(255 255 255/.14),0 2px 3px rgb(53 18 31/.3),0 26px 44px rgb(107 28 53/.32)}
+.caixa::before{content:"";position:absolute;inset:1.6%;background:#f3e9e4;box-shadow:inset 0 5px 14px rgb(53 18 31/.45),inset 0 -1px 3px rgb(53 18 31/.2)}
+.vao{position:relative;border-radius:10px;container-type:size;display:grid;place-items:center;background:#e7d9d4;box-shadow:inset 0 5px 10px rgb(53 18 31/.32),inset 0 -1px 0 #fff;cursor:pointer;min-width:0;min-height:0}
+.vao:nth-child(1){grid-area:1/1/3/2}.vao:nth-child(2){grid-area:1/2/3/3}.vao:nth-child(3){grid-area:1/3/3/4}.vao:nth-child(4){grid-area:1/4}.vao:nth-child(5){grid-area:2/4}
+.vao:hover{background:#efe4e0}
+.vao[aria-pressed=true]{outline:3px solid var(--vinho);outline-offset:-1px}
+.vao .peca{width:min(86cqw,calc(90cqh*var(--w)/var(--h)));filter:drop-shadow(0 6px 6px rgb(53 18 31/.42))}
+.vao b{font-weight:400;font-size:1rem;color:var(--suave);padding:6px;text-align:center}
+.novo .peca{animation:entra .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes entra{from{transform:translateY(-14px) scale(1.06);opacity:0}}
+/* Tampa: cobre a caixa e desliza para fora, revelando o kit */
+.tampa{position:relative;z-index:2;border-radius:6px;background:linear-gradient(135deg,rgb(255 255 255/.13),transparent 45%),var(--caixa);box-shadow:inset 0 0 0 2px rgb(255 255 255/.12),0 18px 36px rgb(53 18 31/.4);display:grid;place-items:center;transform:translate(-30%,-190%) rotate(-9deg);opacity:0;transition:transform .95s cubic-bezier(.6,0,.15,1),opacity .3s .6s;pointer-events:none}
+.tampa i{width:52%;height:44%;background:var(--tampa-tinta,#fff);-webkit-mask:var(--marca) center/contain no-repeat;mask:var(--marca) center/contain no-repeat}
+.fechada .tampa{transform:none;opacity:1;transition-duration:.55s,.1s;transition-delay:0s}
+.troca{display:grid;gap:6px}
+.troca-topo{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.troca p{font-weight:500}
+.troca #ver-tampa{all:unset;cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:5px;white-space:nowrap}
+.troca #ver-tampa:focus-visible{outline:3px solid var(--vinho);outline-offset:3px}
+.troca ul{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:4px 4px 8px;margin:0 -4px}
+.troca button{width:84px;height:92px;flex:none;background:#fff;border-radius:6px;display:grid;place-items:center;container-type:size;font-size:.9375rem;line-height:1.15}
+.troca button .peca{width:min(82cqw,calc(86cqh*var(--w)/var(--h)))}
+.troca button:hover{box-shadow:0 0 0 1.5px var(--vinho)}
+.troca [aria-pressed=true]{box-shadow:0 0 0 3px var(--vinho)}
+
+.painel{padding:clamp(92px,12vh,116px) var(--lado) 32px clamp(24px,3vw,48px);display:grid;gap:clamp(16px,2.3vh,24px);align-content:center}
+.painel h1{font-size:clamp(2.1rem,3.05vw,3.1rem)}
+.ocasioes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ocasioes span{display:flex;align-items:center;min-height:52px;padding:6px 16px;border-radius:6px;background:var(--rosa-claro);cursor:pointer;line-height:1.2}
+.ocasioes label:hover input:not(:checked)+span{background:var(--rosa)}
+.ocasioes input,.caixas input{position:absolute;opacity:0;width:1px;height:1px}
+.ocasioes :checked+span{background:var(--vinho);color:#fff}
+.ocasioes :focus-visible+span,.caixas :focus-visible+span,.enviar:focus-within{outline:3px solid var(--luz);outline-offset:2px}
+.campo>label,.campo>legend{font-weight:500;display:block;margin-bottom:6px;padding:0}
+.linha{display:flex;gap:8px;flex-wrap:wrap}
+.linha #nome{flex:1;min-width:0;height:50px;border:1.5px solid #a78791;border-radius:6px;padding:0 14px}
+#aplicar{height:50px;padding:0 20px;border-radius:6px;border:1.5px solid var(--vinho);color:var(--vinho);font-weight:500}
+#aplicar:hover{background:var(--rosa-claro)}
+.extra{gap:4px 24px;margin-top:4px}
+.extra label,.extra button{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+.enviar span,#limpar{text-decoration:underline;text-underline-offset:4px}
+.cor input{appearance:none;width:28px;height:28px;border:2px solid #fff;box-shadow:0 0 0 1.5px #a78791;border-radius:50%;padding:0;overflow:hidden;cursor:pointer}
+.cor input::-webkit-color-swatch-wrapper{padding:0}.cor input::-webkit-color-swatch{border:0}
+#status:empty{display:none}#status{font-size:1rem;color:var(--suave)}#status.erro{color:#a3151c}
+.caixas{display:flex;flex-wrap:wrap;gap:4px 20px}
+.caixas span{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+.caixas span::before{content:"";width:30px;height:30px;border-radius:5px;background:var(--c);box-shadow:0 0 0 2px #fff,0 0 0 3px #cbb2b9}
+.caixas :checked+span::before{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--vinho)}
+.quantos{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 16px}
+.quantos>label{margin:0}
+.passo{display:flex;justify-self:start;border:1.5px solid #a78791;border-radius:6px;overflow:hidden}
+.passo button{width:46px;height:48px;font-size:1.4rem}
+.passo button:hover{background:var(--rosa-claro)}
+.passo input{width:70px;border:0;text-align:center;font-weight:500;appearance:textfield;-moz-appearance:textfield}
+.passo input::-webkit-inner-spin-button{display:none}
+#soma{grid-column:1/-1;color:var(--suave)}
+.somar{min-height:60px;border-radius:6px;background:var(--luz);font-weight:500;font-size:1.25rem}
+.somar:hover{background:#ffa800}
+
+.avulsos{padding:clamp(64px,8vw,120px) 0 clamp(48px,6vw,80px);background:var(--rosa-claro)}
+.avulsos-topo{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:18px;padding:0 var(--lado)}
+.avulsos h2,.empresa h2{font-size:clamp(2rem,4vw,3.6rem)}
+.busca input{height:50px;width:min(340px,86vw);border:1.5px solid #a78791;border-radius:6px;padding:0 14px;background:#fff}
+.prateleira{min-width:0;margin-top:clamp(32px,4vw,56px)}
+.prateleira h3{font-size:1.5rem;padding:0 var(--lado)}
+/* As peças ficam apoiadas na mesma linha, como numa prateleira */
+.prateleira ul{display:flex;overflow-x:auto;gap:clamp(18px,3vw,48px);padding:14px var(--lado) 18px;scrollbar-width:thin;scroll-padding:var(--lado)}
+.prateleira li{flex:none;width:max-content;max-width:240px;display:flex;flex-direction:column}
+.prateleira .pe{height:250px;display:flex;align-items:flex-end;justify-content:center;border-bottom:3px solid var(--vinho);min-width:150px}
+.prateleira .pe .peca{height:calc(var(--alt)*240px)}
+.prateleira strong{font-weight:500;line-height:1.25;margin-top:12px;width:0;min-width:100%}
+.prateleira li>button{min-height:44px;align-self:flex-start;color:var(--vinho);text-decoration:underline;text-underline-offset:5px}
+.prateleira li>button:hover{text-decoration-thickness:2px}
+.amostra,#nada{padding:28px var(--lado) 0;color:var(--suave)}
+
+.empresa{display:grid;grid-template-columns:minmax(0,570px) 1fr;gap:clamp(28px,6vw,100px);align-items:center;padding:clamp(64px,8vw,120px) var(--lado)}
+.empresa img{width:100%;height:auto;border-radius:6px}
+.empresa p{margin:20px 0 28px;max-width:33em;font-size:1.25rem}
+.empresa a{display:inline-flex;align-items:center;min-height:56px;padding:0 24px;border-radius:6px;background:var(--vinho);color:#fff;text-decoration:none;font-weight:500}
+.empresa a:hover{background:#4c1225}
+.rodape{background:var(--rosa);padding:48px var(--lado) 56px;display:flex;flex-wrap:wrap;gap:32px clamp(32px,6vw,96px)}
+.rodape img{height:76px;width:auto}
+.rodape address{font-style:normal}
+.rodape strong{font-weight:500}
+.barra{display:none}
+
+@media (min-width:1100px){#prateleiras{display:flex;flex-wrap:wrap;column-gap:clamp(40px,6vw,100px);padding:0 var(--lado)}.prateleira{max-width:100%}.prateleira ul,.prateleira h3{padding-inline:0}.prateleira ul{gap:clamp(16px,2.2vw,36px)}}
+@media (max-width:1080px){.topo nav{display:none}}
+@media (max-width:1000px){
+  body{padding-bottom:72px}
+  .topo{padding-block:10px}.topo-logo img{height:44px}.topo-lista{height:44px;padding:0 16px}
+  .montador{grid-template-columns:minmax(0,1fr)}
+  .cena{padding:70px 14px 10px;min-height:0}
+  .conjunto{flex:none;height:66vw;min-height:0}
+  .caixa,.tampa{width:92cqw}
+  .vao{border-radius:6px}
+  .painel{padding:24px 18px 36px}
+  .painel h1{order:-1}
+  .prateleira .pe{height:190px;min-width:120px}.prateleira .pe .peca{height:calc(var(--alt)*180px)}
+  .prateleira li{max-width:180px}
+  .empresa{grid-template-columns:minmax(0,1fr)}
+  .barra{position:fixed;z-index:20;inset:auto 0 0;display:flex;align-items:center;gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dcc3ca}
+  .barra>span{flex:1;font-weight:500;line-height:1.15}
+  .barra button{height:50px;padding:0 13px;border-radius:6px;background:var(--luz);font-weight:500}
+  .barra button:last-child{background:var(--vinho);color:#fff}
+  .aviso{bottom:88px}
+}
+@media (min-width:1001px) and (max-height:830px){.cena{padding-top:84px;padding-bottom:14px;gap:10px}.painel{padding-top:80px;padding-bottom:18px;gap:12px}.painel h1{font-size:clamp(2rem,2.7vw,2.5rem)}.ocasioes span{min-height:46px}.somar{min-height:54px}.quantos{grid-template-columns:auto auto 1fr}#soma{grid-column:auto;line-height:1.2;font-size:1rem}.troca button{height:80px}}
