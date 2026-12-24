@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monte seu kit | 40 Watts Brindes</title>
+<meta name="description" content="Escolha a ocasião, troque as peças e veja a caixa pronta com a sua marca.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#732039">
+<meta property="og:title" content="Monte seu kit | 40 Watts Brindes">
+<meta property="og:description" content="Escolha a ocasião, troque as peças e veja a caixa pronta com a sua marca.">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" href="img/logo-40watts.png">
+<link rel="preconnect" href="https://cdn.xbzbrindes.com.br">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/kits.css">
+</head>
+<body data-pagina="kits">
+<main id="conteudo" tabindex="-1">
+  <section class="montador" id="kit">
+    <div class="cena">
+      <div class="conjunto" id="conjunto">
+        <div class="caixa" id="caixa"></div>
+        <div class="tampa" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="troca">
+        <div class="troca-topo"><p id="troca-titulo"></p><span><button type="button" id="ajustar">Ajustar logo</button><button type="button" id="ver-tampa" aria-pressed="false">Ver caixa fechada</button></span></div>
+        <ul id="troca-lista"></ul>
+      </div>
+    </div>
+
+    <div class="painel">
+      <h1>Escolha a ocasião. O&nbsp;kit já vem montado.</h1>
+      <form id="montar">
+      <fieldset class="ocasioes"><legend class="so-leitor">Ocasião</legend><div id="ocasioes"></div></fieldset>
+      <fieldset class="campo"><legend>Cor da caixa</legend><div class="caixas">
+        <label><input type="radio" name="caixa" value="na cor da marca" checked><span style="--c:var(--cor)">Da marca</span></label>
+        <label><input type="radio" name="caixa" value="kraft"><span style="--c:#c69a6b">Kraft</span></label>
+        <label><input type="radio" name="caixa" value="preta"><span style="--c:#232022">Preta</span></label>
+        <label><input type="radio" name="caixa" value="branca"><span style="--c:#fbf9f8">Branca</span></label>
+      </div></fieldset>
+      <div class="campo quantos">
+        <label for="qtd">Quantos kits?</label>
+        <div class="passo"><button type="button" data-soma="-10" aria-label="Menos 10 kits">&minus;</button><input id="qtd" type="number" min="1" value="50" inputmode="numeric"><button type="button" data-soma="10" aria-label="Mais 10 kits">+</button></div>
+        <p id="soma" role="status"></p>
+      </div>
+      <button class="somar" type="submit">Adicionar kit ao orçamento</button>
+      </form>
+      <div class="campo"><div id="provador"></div></div>
+    </div>
+  </section>
+
+<section class="empresa"><img src="img/kits-prontos.jpg" width="570" height="392" alt="Kits de churrasco, queijo e vinho, escritório e integração em caixas personalizadas" loading="lazy"><div><h2>Um só fornecedor, da ideia à entrega</h2><p>A 40 Watts desenvolve o produto, personaliza, cria a embalagem, monta os kits e cuida da logística, com envio para todo o Brasil.</p><a class="botao" data-whats target="_blank" rel="noopener">Falar com a equipe no WhatsApp</a></div></section>
+</main>
+<dialog class="editor" id="editor" aria-labelledby="editor-nome"></dialog>
+<script src="js/config.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/loja.js"></script>
+<script src="js/marca.js"></script>
+<script src="js/ajuste.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/lista.js"></script>
+<script src="js/kits.js"></script>
+</body>
+</html>

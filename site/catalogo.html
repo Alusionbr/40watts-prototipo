@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo de brindes | 40 Watts Brindes</title>
+<meta name="description" content="Garrafas, mochilas, cadernos, canetas e milhares de brindes para personalizar com a sua marca.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#732039">
+<meta property="og:title" content="Catálogo de brindes | 40 Watts Brindes">
+<meta property="og:description" content="Garrafas, mochilas, cadernos, canetas e milhares de brindes para personalizar com a sua marca.">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" href="img/logo-40watts.png">
+<link rel="preconnect" href="https://cdn.xbzbrindes.com.br">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-pagina="catalogo">
+<main id="conteudo" tabindex="-1">
+<div class="catalogo-topo"><div><h1>Catálogo de brindes</h1><p id="total" role="status"></p></div>
+  <div class="catalogo-acoes"><button type="button" id="abrir-filtros" aria-expanded="false" aria-controls="filtros">Filtros</button><label>Ordenar <select id="f-ordem"><option value="">Mais indicados</option><option value="nome">Nome</option><option value="menor" class="so-preco">Menor preço</option><option value="maior" class="so-preco">Maior preço</option></select></label></div></div>
+<div class="catalogo"><form id="filtros" class="filtros" aria-label="Filtros">
+  <label>Departamento<select id="f-dep"></select></label><label>Ocasião<select id="f-ocasiao"></select></label>
+  <fieldset><legend>Cor do produto</legend><div class="tons" id="f-tons"></div><button type="button" id="minha-cor" hidden>Na cor da minha marca</button></fieldset>
+  <label class="marcar"><input type="checkbox" id="f-disponivel"><span>Só o que tem em estoque</span></label>
+  <div id="refinar"><p>Refinar</p><div id="f-cats" class="refinos"></div></div><button type="button" id="limpar" hidden>Limpar filtros</button></form>
+  <div><ul class="grade" id="grade"></ul><button type="button" class="botao vazado" id="mais" hidden>Mostrar mais</button>
+  <div id="vazio" hidden><h2>Não achamos esse brinde no site</h2><p>A equipe também trabalha com itens sob encomenda. Conte o que você procura.</p><a class="botao" id="vazio-whats" target="_blank" rel="noopener">Perguntar no WhatsApp</a><h3>Ou veja estes</h3><ul class="grade" id="sugestoes"></ul></div></div></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/loja.js"></script>
+<script src="js/marca.js"></script>
+<script src="js/ajuste.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/lista.js"></script>
+<script src="js/catalogo.js"></script>
+</body>
+</html>
