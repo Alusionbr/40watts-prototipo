@@ -51,8 +51,6 @@
       <div class="item-linha"><span>${p.preco ? `${Loja.dinheiro(Loja.precoPara(p, 1e9))} a ${Loja.dinheiro(p.preco)}`.replace(/^(.+) a \1$/, '$1') : n > 1 ? `${n} cores` : esc(c.nome)}</span><button type="button" data-somar="${esc(p.id)}" data-cor="${esc(c.k)}" aria-label="Adicionar ${esc(p.nome)} ao orçamento">Adicionar</button></div></li>`;
   };
   document.addEventListener('click', e => { const b = e.target.closest('[data-somar]'); if (b) { const p = Loja.prod(b.dataset.somar); Orcamento.adicionar({ id: p.id, cor: b.dataset.cor, qtd: Math.max(100, p.min) }); } });
-  /* Foto que sumiu do fornecedor não deixa buraco na página */
-  document.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG' || i.dataset.falhou) return; i.dataset.falhou = 1; i.removeAttribute('srcset'); i.src = 'img/logo-40watts.png'; i.classList.add('sem-foto'); const f = i.closest('.peca'); if (f) f.classList.add('sem-marca'); }, true);
 
   /* ---------- Rodapé e dados da loja ---------- */
   Loja.pronta.then(({ loja, textos }) => {

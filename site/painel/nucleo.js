@@ -49,22 +49,41 @@ const Painel = (() => {
 
   /* ---------- Entrada e primeiro acesso ---------- */
   function entrada(recado = '') {
-    const codigo = /^#\/convite\/([\w-]+)/.exec(location.hash)?.[1];
+    const codigo = /^#\/convite\/([\w-]+)/.exec(location.hash)?.[1], troca = /^#\/senha\/([\w-]+)/.exec(location.hash)?.[1];
+    if (troca || recado === 'esqueci') return senha(troca);
     document.body.className = 'fora';
     $('#app').innerHTML = `<main class="entrada"><img src="../img/logo-40watts.png" width="150" height="66" alt="40 Watts Brindes">
       ${codigo !== undefined || recado === 'codigo' ? `<h1>Primeiro acesso</h1><p>Crie sua senha para entrar no painel. Se você já tem cadastro, este código troca a senha.</p><form id="f-convite">
         <label>Código de acesso<input name="codigo" required autocomplete="off" value="${esc(codigo || '')}"></label><label>Seu nome<input name="nome" required autocomplete="name" maxlength="80"></label>
         <label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Crie uma senha<small>Pelo menos 10 caracteres</small><input name="senha" type="password" required minlength="10" autocomplete="new-password"></label>
         <button>Criar acesso</button><p class="erro" role="alert"></p></form><button type="button" class="link" id="trocar">Já tenho senha</button>`
-      : `<h1>Painel da loja</h1>${recado ? `<p>${esc(recado)}</p>` : ''}<form id="f-entrar"><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Senha<input name="senha" type="password" required autocomplete="current-password"></label><button>Entrar</button><p class="erro" role="alert"></p></form><button type="button" class="link" id="trocar">Tenho um código de acesso</button>`}</main>`;
+      : `<h1>Painel da loja</h1>${recado ? `<p>${esc(recado)}</p>` : ''}<form id="f-entrar"><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Senha<input name="senha" type="password" required autocomplete="current-password"></label><button>Entrar</button><p class="erro" role="alert"></p></form><button type="button" class="link" id="esqueci">Esqueci a senha</button><button type="button" class="link" id="trocar">Tenho um código de acesso</button>`}</main>`;
     const f = $('form', $('#app')), convite = f.id === 'f-convite';
     $('#trocar').addEventListener('click', () => { history.replaceState(null, '', location.pathname); entrada(convite ? '' : 'codigo'); });
+    $('#esqueci')?.addEventListener('click', () => entrada('esqueci'));
     f.addEventListener('submit', async e => {
       e.preventDefault(); const b = $('button', f); b.disabled = true; $('.erro', f).textContent = '';
       try { const d = Object.fromEntries(new FormData(f)); if (d.codigo) d.codigo = d.codigo.trim().replace(/^.*convite\//, ''); const r = await chamar(convite ? 'convite' : 'entrar', d, true); localStorage.setItem(CHAVE, r.token); if (convite) location.hash = '#/guia'; await abrir(); }
       catch (x) { $('.erro', f).textContent = x.message; b.disabled = false; }
     });
     $('input:not([value]),input[value=""]', f).focus();
+  }
+
+  /* Pede o link de troca (sem código) ou cria a senha nova (com código) */
+  function senha(codigo) {
+    $('#app').innerHTML = `<main class="entrada"><img src="../img/logo-40watts.png" width="150" height="66" alt="40 Watts Brindes"><h1>${codigo ? 'Crie uma senha nova' : 'Esqueci a senha'}</h1>
+      <p>${codigo ? 'Depois de salvar, os outros aparelhos com a sua conta saem do painel.' : 'Informe o e-mail que você usa para entrar.'}</p><form>${codigo ? '<label>Senha nova<small>Pelo menos 10 caracteres</small><input name="senha" type="password" required minlength="10" autocomplete="new-password"></label><button>Salvar senha</button>' : '<label>E-mail<input name="email" type="email" required autocomplete="username"></label><button>Pedir troca de senha</button>'}<p class="erro" role="alert"></p></form><button type="button" class="link" id="voltar">Voltar para a entrada</button></main>`;
+    const f = $('form', $('#app')), b = $('button', f);
+    $('#voltar').addEventListener('click', () => { history.replaceState(null, '', location.pathname); entrada(); });
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); b.disabled = true; $('.erro', f).textContent = '';
+      try {
+        if (codigo) { const r = await chamar('convite', { codigo, senha: f.senha.value }, true); localStorage.setItem(CHAVE, r.token); history.replaceState(null, '', location.pathname); return void await abrir(); }
+        await chamar('esqueci', { email: f.email.value }, true);
+        f.outerHTML = '<p role="status"><strong>Pedido enviado.</strong> Se este e-mail tiver cadastro, o link chega em alguns minutos. Se não chegar, peça a um dono da conta: em Equipe, ele gera um link de troca.</p>';
+      } catch (x) { $('.erro', f).textContent = x.message; b.disabled = false; }
+    });
+    $('input', f).focus();
   }
 
   /* ---------- Navegação ---------- */
@@ -82,11 +101,12 @@ const Painel = (() => {
     $('#menu').addEventListener('click', e => { if (e.target.closest('a')) fechar(); });
     $('#sair').addEventListener('click', async () => { await chamar('sair', {}, true).catch(() => {}); localStorage.removeItem(CHAVE); eu = null; location.hash = ''; entrada(); });
   }
-  let ultima = '';
+  let ultima = '', titulo = 'Painel 40 Watts', esperando = 0, visto = null;
+  const intitular = () => { document.title = (esperando ? `(${esperando}) ` : '') + titulo; };
   async function navegar() {
     if (!eu) return;
     if ($('#janela').open) $('#janela').close();
-    if (/^#\/convite\//.test(location.hash)) return entrada();
+    if (/^#\/(convite|senha)\//.test(location.hash)) return entrada();
     if (sujo && location.hash !== ultima) {
       const alvo = location.hash; history.replaceState(null, '', ultima);
       if (!await confirmar('Sair sem salvar?', 'As mudanças feitas nesta tela serão perdidas.', 'Sair sem salvar')) return;
@@ -96,14 +116,24 @@ const Painel = (() => {
     const [id = 'inicio', ...partes] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent).filter(Boolean), n = ++vez;
     const chave = telas[id] && podeVer(id) ? id : 'inicio', c = $('#conteudo');
     $$('[data-m]').forEach(a => a.toggleAttribute('aria-current', a.dataset.m === chave));
-    document.title = `${MENU.find(m => m[0] === chave)[1]} | Painel 40 Watts`;
+    titulo = `${MENU.find(m => m[0] === chave)[1]} | Painel 40 Watts`; intitular();
     /* Cada tela recebe um elemento novo, para nenhum clique antigo sobrar */
     const e = document.createElement('div'); e.className = `tela tela-${chave}`; c.setAttribute('aria-busy', 'true');
     try { await telas[chave](e, partes); } catch (x) { if (!eu) return; e.innerHTML = `<h1>Não deu para abrir</h1><p>${esc(x.message)}</p><button type="button" class="botao">Tentar de novo</button>`; $('button', e).addEventListener('click', navegar); }
     if (n !== vez) return; c.replaceChildren(e); c.removeAttribute('aria-busy'); scrollTo(0, 0); c.focus({ preventScroll: true });
     e.dispatchEvent(new Event('pronta'));
   }
-  async function contar() { try { const i = await ler('inicio'); marcar('orcamentos', i.novos); marcar('tarefas', i.tarefas); return i; } catch (e) { return null; } }
+  async function contar() { try { const i = await ler('inicio'); chegou(i); marcar('orcamentos', i.novos); marcar('tarefas', i.tarefas); return i; } catch (e) { return null; } }
+  /* Pedido novo: número na aba, som, aviso na tela e, se a pessoa permitiu, notificação do aparelho */
+  function chegou(i) {
+    const novo = i.recentes.find(o => o.situacao === 'novo'), id = novo ? Number(novo.id) : 0; esperando = i.novos; intitular();
+    if (visto !== null && id > visto) {
+      const texto = `${novo.empresa || novo.nome || 'Um cliente'} pediu o orçamento nº ${novo.numero}`; avisar('Pedido novo. ' + texto + '.');
+      try { const a = new AudioContext(), g = a.createGain(); g.connect(a.destination); g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .7); [660, 880].forEach((f, n) => { const s = a.createOscillator(); s.frequency.value = f; s.connect(g); s.start(a.currentTime + n * .16); s.stop(a.currentTime + .7); }); setTimeout(() => a.close(), 1200); } catch (e) { /* sem som neste aparelho */ }
+      try { if (window.Notification && Notification.permission === 'granted') { const n = new Notification('Pedido novo no site', { body: texto, icon: '../img/logo-40watts.png', tag: 'pedido-' + id }); n.onclick = () => { focus(); location.hash = '#/orcamentos/ver/' + id; n.close(); }; } } catch (e) { /* alguns celulares não permitem */ }
+    }
+    visto = Math.max(visto || 0, id);
+  }
   function marcar(id, n) { const b = $(`[data-m="${id}"] b`); if (b) { b.textContent = n || ''; b.title = n ? `${n} esperando` : ''; } }
   /* Alterações não salvas: avisa antes de sair da tela */
   const vigiar = f => { sujo = false; f.addEventListener('input', () => { sujo = true; }); };
@@ -111,9 +141,9 @@ const Painel = (() => {
   addEventListener('beforeunload', e => { if (sujo) e.preventDefault(); });
   addEventListener('hashchange', navegar);
   async function abrir() {
-    if (/^#\/convite\//.test(location.hash) || !token()) return entrada();
-    try { eu = await chamar('eu', null, true); } catch (e) { if (/conex/.test(e.message)) return void ($('#app').innerHTML = `<main class="entrada"><h1>Sem conexão</h1><p>${esc(e.message)}</p><button onclick="location.reload()">Tentar de novo</button></main>`); localStorage.removeItem(CHAVE); return entrada(); }
-    moldura(); await navegar(); contar(); clearInterval(abrir.t); abrir.t = setInterval(() => { if (!document.hidden && eu) contar(); }, 120000);
+    if (/^#\/(convite|senha)\//.test(location.hash) || !token()) return entrada();
+    try { eu = await chamar('eu', null, true); } catch (e) { if (/conex/.test(e.message)) return void ($('#app').innerHTML = `<main class="entrada"><h1>Sem conexão</h1><p>${esc(e.message)}</p><button type="button">Tentar de novo</button></main>`, $('#app button').addEventListener('click', () => location.reload())); localStorage.removeItem(CHAVE); return entrada(); }
+    moldura(); await navegar(); contar(); clearInterval(abrir.t); abrir.t = setInterval(() => { if (eu) contar(); }, 120000);
   }
   return { telas, ler, mudar, avisar, fazer, janela, confirmar, abrir, navegar, contar, marcar, vigiar, limpo, get eu() { return eu; }, get dono() { return eu && eu.papel === 'dono'; } };
 })();

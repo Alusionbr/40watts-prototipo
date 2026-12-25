@@ -267,3 +267,4 @@ main:focus{outline:0}
   .barra>*{height:50px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:620;font-size:.9375rem;text-decoration:none}
   .barra .forte{background:var(--vinho);color:#fff}
 }
+.pedido-foto[data-vazia]{background:none}

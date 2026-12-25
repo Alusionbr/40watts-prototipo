@@ -18,10 +18,11 @@ a{color:inherit}
    por isso trocar a logo atualiza todos os produtos da página de uma vez. */
 .peca{position:relative;display:block;container-type:size;aspect-ratio:var(--w)/var(--h)}
 .peca>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.peca>i{position:absolute;left:var(--x);top:var(--y);width:calc(var(--lw)*1cqw*var(--tam,1));height:calc(var(--lh)*1cqh*var(--tam,1));transform:translate(-50%,-50%) rotate(var(--ang,0deg));
+.peca>i{position:absolute;left:var(--x);top:var(--y);width:calc(var(--lw)*1cqw*var(--tam,1));height:calc(var(--lh)*1cqh*var(--tam,1));transform:translate(-50%,-50%) rotate(calc(var(--ang,0deg) + var(--giro,0deg)));
   background-color:var(--tinta);-webkit-mask:var(--marca) center/contain no-repeat;mask:var(--marca) center/contain no-repeat;opacity:.93;pointer-events:none}
 .peca>i.deitada{width:calc(var(--lh)*1cqw*var(--tam,1));height:calc(var(--lw)*1cqh*var(--tam,1))}
-:root[data-marca-larga] .peca>i.v,.peca>i.pe{width:calc(var(--lh)*1cqh*var(--tam,1));height:calc(var(--lw)*1cqw*var(--tam,1));transform:translate(-50%,-50%) rotate(-90deg)}
+:root[data-marca-larga] .peca>i.v,.peca>i.pe{width:calc(var(--lh)*1cqh*var(--tam,1));height:calc(var(--lw)*1cqw*var(--tam,1));transform:translate(-50%,-50%) rotate(calc(-90deg + var(--giro,0deg)))}
+.peca.curva>i{width:calc(var(--vw)*1cqw);height:calc(var(--vh)*1cqw);transform:translate(-50%,-50%) rotate(var(--eixo))}
 .peca.original>i,.tampa.original>i{-webkit-mask:none;mask:none;background:var(--marca-cor) center/contain no-repeat;opacity:1}
 
 /* Foto do fornecedor tem fundo branco: a mistura faz o fundo sumir sobre tons claros */
@@ -29,9 +30,22 @@ a{color:inherit}
 
 /* Alça para arrastar a marca na foto grande */
 .alca{position:absolute;z-index:3;transform:translate(-50%,-50%);border:2px dashed #fff;outline:1px solid rgb(36 16 25/.55);outline-offset:0;border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+:has(>.alca){touch-action:pan-y}
 .alca:hover,.alca.movendo{background:rgb(255 255 255/.14)}
 .alca.movendo{cursor:grabbing}
 .alca:focus-visible{outline:3px solid #ffc940;outline-offset:2px}
+/* Bolinha de rotação: 44px de toque, 18px à vista */
+.alca-giro{position:absolute;z-index:4;width:44px;height:44px;transform:translate(-50%,-50%);cursor:grab;touch-action:none;background:radial-gradient(circle,#ffc940 7px,#35121f 7.5px 9px,transparent 9.5px)}
+.so-toque{display:none}@media (pointer:coarse){.so-toque{display:inline}}
+.alca-giro:active{cursor:grabbing}
+.ajuste-posicoes{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
+.ajuste .ajuste-posicoes button{min-height:44px;padding:0 14px;border-radius:9px;background:#f3eef0;text-decoration:none}
+.ajuste .ajuste-posicoes button:hover{background:#e6dde1}
+.ajuste [hidden]{display:none}
+.ajuste-nota{color:#6d5861;font-size:.9375rem}
+.ajuste output{min-width:3.2em;font-variant-numeric:tabular-nums}
+.ajuste-volta[hidden],.ajuste-atras[hidden],.alca-giro[hidden]{display:none}
+.ajuste-atras{flex-basis:100%;color:#6d5861;font-size:.9375rem}
 .regua{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .ajuste-medida{font-size:.9375rem;color:#6d5861}
 .ajuste .interruptor{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit}
@@ -96,6 +110,9 @@ a{color:inherit}
   .folha .quadro{height:150pt;display:grid;place-items:center;background:#f4f0f2;margin-bottom:6pt}
   .folha .quadro .peca{height:134pt}
   .folha .quadro .peca.larga{height:auto;width:134pt}
+  .folha table{width:100%;border-collapse:collapse}.folha tr{break-inside:avoid}.folha th{text-align:left;font-size:9.5pt;padding:4pt 6pt}.folha td{border-top:1px solid #d9cdd2;padding:7pt 6pt;vertical-align:middle}.folha th:nth-child(n+3),.folha td:nth-child(n+3){text-align:right;white-space:nowrap}
+  .folha .mini{width:62pt}.folha .mini .peca{height:52pt}.folha .mini .peca.larga{height:auto;width:52pt}
+  .folha dl{display:grid;grid-template-columns:auto 1fr;gap:4pt 14pt;margin:14pt 0 0;break-inside:avoid}.folha dt{font-weight:700}.folha dd{margin:0}
   .folha footer{margin-top:18pt;font-size:9.5pt}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

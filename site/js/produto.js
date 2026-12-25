@@ -20,8 +20,12 @@
   /* A foto grande mostra a cor com a marca; as demais são detalhes do fabricante */
   function mostrar() {
     palco.classList.toggle('da-foto', !c.recorte || foto > 0);
+    dados();
     if (foto) { palco.innerHTML = `<img class="detalhe" src="${Loja.foto(det.galeria[foto - 1], 3)}" alt="Detalhe de ${esc(p.nome)}">`; }
     else { palco.innerHTML = peca(p, c, { alt: `${p.nome} ${c.nome} com a sua marca`, preguica: false, grande: true }); alca.mostrar(); }
+  }
+  /* Separado da foto para não interromper quem já está arrastando a logo quando a ficha chega */
+  function dados() {
     $('#cor-nome').textContent = c.nome.toLowerCase() + (c.semFoto ? ' (foto de outra cor)' : '');
     $$('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === c.k));
     const est = det && det.estoque ? det.estoque[c.k] : c.estoque, fora = est === 0, prev = det && det.previsao && det.previsao[c.k];
@@ -45,11 +49,14 @@
   /* Monta a imagem do produto com a marca, pronta para mandar no WhatsApp */
   async function simulacao() {
     if (foto) { foto = 0; mostrar(); }
-    const f = $('.peca', palco), i = $('i', f), L = 1000, img = new Image(), m = new Image(); img.crossOrigin = 'anonymous';
-    img.src = c.recorte ? $('img', f).src : Loja.foto(c.img, 3); const cor = f.classList.contains('original'); m.src = cor ? Marca.atual.src : (Marca.atual.mono || Marca.atual.src); await Promise.all([img.decode(), m.decode()]);
+    const f = $('.peca', palco), i = $('i', f), L = 1000, cor = f.classList.contains('original'), curva = f.classList.contains('curva'), pronta = f.style.getPropertyValue('--marca-cor');
+    const abrir = u => new Promise((ok, erro) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => erro(new Error('imagem não carregou')); i.src = u; });
+    /* Se o fornecedor não entregar a foto maior, usa a seguinte */
+    const daFoto = c.recorte ? abrir($('img', f).src) : abrir(Loja.foto(c.img, 3)).catch(() => abrir(Loja.foto(c.img, 2))).catch(() => abrir(Loja.foto(c.img, 1)));
+    const [img, m] = await Promise.all([daFoto, abrir(pronta ? pronta.replace(/^\s*url\(["']?|["']?\)\s*$/g, '') : cor ? Marca.atual.src : Marca.atual.mono || Marca.atual.src)]);
     const t = document.createElement('canvas'); t.width = t.height = L; const x = t.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, L, L);
     const k = (c.recorte ? 860 : 1000) / Math.max(img.naturalWidth, img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k, x0 = (L - w) / 2, y0 = (L - h) / 2; x.drawImage(img, x0, y0, w, h);
-    const e = getComputedStyle(i), r = f.getBoundingClientRect(), z = w / r.width, bw = parseFloat(e.width) * z, bh = parseFloat(e.height) * z, a = Marca.atual.razao, lw = Math.min(bw, bh * a), lh = lw / a;
+    const e = getComputedStyle(i), r = f.getBoundingClientRect(), z = w / r.width, bw = parseFloat(e.width) * z, bh = parseFloat(e.height) * z, a = curva ? bw / bh : Marca.atual.razao, lw = Math.min(bw, bh * a), lh = lw / a;
     const y = document.createElement('canvas'); y.width = Math.max(1, lw * 2); y.height = Math.max(1, lh * 2); const s = y.getContext('2d'); s.drawImage(m, 0, 0, y.width, y.height); if (!cor) { s.globalCompositeOperation = 'source-in'; s.fillStyle = e.backgroundColor; s.fillRect(0, 0, y.width, y.height); }
     x.translate(x0 + parseFloat(e.left) * z, y0 + parseFloat(e.top) * z); const mt = new DOMMatrix(e.transform); x.rotate(Math.atan2(mt.b, mt.a)); x.drawImage(y, -lw / 2, -lh / 2, lw, lh);
     return new Promise(ok => t.toBlob(ok, 'image/png'));
@@ -62,5 +69,5 @@
   try { det = await Loja.api(`produto?id=${encodeURIComponent(p.id)}`); }
   catch (e) { try { const d = (await (await fetch('dados/detalhes.json')).json())[p.id]; if (d) det = { descricao: d[0], medidas: d[1], galeria: d[2] }; } catch (x) { /* segue sem a ficha */ } }
   if (!det) return;
-  $('#desc').textContent = det.descricao; $('#medidas').innerHTML = Object.entries(det.medidas).map(([k, v]) => `<dt>${esc(k === 'Gravação Total' ? 'Área de gravação' : k)}</dt><dd>${esc(v)}</dd>`).join(''); mostrar();
+  $('#desc').textContent = det.descricao; $('#medidas').innerHTML = Object.entries(det.medidas).map(([k, v]) => `<dt>${esc(k === 'Gravação Total' ? 'Área de gravação' : k)}</dt><dd>${esc(v)}</dd>`).join(''); dados();
 })();

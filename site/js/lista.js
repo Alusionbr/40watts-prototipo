@@ -28,7 +28,7 @@
   form.data.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
   const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(itens)); } catch (e) { /* segue na memória */ } $$('[data-contador]').forEach(e => { e.textContent = itens.length; e.hidden = !itens.length; }); };
-  const detalhe = i => { const p = Loja.prod(i.id), c = Loja.corDe(p, i.cor); return `Cód. ${p.cod}, ${c.nome.toLowerCase()}${i.kit ? `. ${i.kit}, caixa ${i.caixa}` : ''}`; };
+  const detalhe = i => { const p = Loja.prod(i.id), c = Loja.corDe(p, i.cor); return `Cód. ${p.cod}, ${c.nome.toLowerCase()}${i.kit ? `. ${i.kit}, caixa ${i.caixa}` : ''}`; }, logo = i => descreverLogo(Ajuste.obter(i.id));
   function somar() {
     const l = itens.map(i => [i, Loja.precoPara(Loja.prod(i.id), i.qtd)]), com = l.filter(x => x[1]), e = q('.lista-soma');
     e.hidden = !com.length; if (com.length) e.innerHTML = `<span>Estimativa${com.length < l.length ? ` (${com.length} de ${l.length} itens)` : ''}</span><strong>${Loja.dinheiro(com.reduce((s, [i, v]) => s + v * i.qtd, 0))}</strong><small>Sem gravação e frete. O valor final vem na proposta.</small>`;
@@ -40,7 +40,7 @@
     q('.lista-vazia').hidden = !!itens.length; q('.lista-form').hidden = !itens.length; q('.lista-itens').hidden = !itens.length; form.hidden = false; q('.lista-pronta').hidden = true;
     somar(); salvar();
   }
-  const mensagem = () => ['Olá! Quero um orçamento de brindes personalizados.', '', ...itens.map(i => `*${i.qtd} × ${Loja.prod(i.id).nome}*\n${detalhe(i)}\n`), form.nome.value && `Nome: ${form.nome.value}`, form.empresa.value && `Empresa: ${form.empresa.value}`, form.data.value && `Preciso até: ${form.data.value.split('-').reverse().join('/')}`, form.obs.value, 'Vou enviar o arquivo da logo nesta conversa.'].filter(x => x !== '' || true).filter(x => x !== false && x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n');
+  const mensagem = () => ['Olá! Quero um orçamento de brindes personalizados.', '', ...itens.map(i => `*${i.qtd} × ${Loja.prod(i.id).nome}*\n${detalhe(i)}${logo(i) ? `\nLogo: ${logo(i)}` : ''}\n`), form.nome.value && `Nome: ${form.nome.value}`, form.empresa.value && `Empresa: ${form.empresa.value}`, form.data.value && `Preciso até: ${form.data.value.split('-').reverse().join('/')}`, form.obs.value, 'Vou enviar o arquivo da logo nesta conversa.'].filter(x => x !== '' || true).filter(x => x !== false && x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n');
   const zap = t => `https://wa.me/${Loja.dados.loja.whatsapp}?text=${encodeURIComponent(t)}`;
   form.addEventListener('submit', async e => {
     e.preventDefault(); if (!itens.length) return;
@@ -65,7 +65,7 @@
   });
   q('.lista-pdf').addEventListener('click', async () => {
     const m = Marca.atual, emp = form.empresa.value.trim();
-    folha.innerHTML = `<header><h1>Brindes ${esc(emp || (m && !m.padrao && !m.arquivo ? m.nome : 'personalizados'))}</h1><img src="img/logo-40watts.png" alt="40 Watts Brindes"></header><ul>` + itens.map(i => { const p = Loja.prod(i.id), c = Loja.corDe(p, i.cor); return `<li><div class="quadro">${peca(p, c, { alt: p.nome, preguica: false, grande: true })}</div><strong>${esc(p.nome)}</strong><br>${i.qtd} un., ${esc(c.nome.toLowerCase())}<br>Cód. ${esc(p.cod)}${i.kit ? `<br>${esc(i.kit)}` : ''}</li>`; }).join('') + `</ul><footer>Simulação ilustrativa da aplicação da marca. ${esc(Loja.dados.loja.nome)}, ${esc(Loja.dados.loja.telefone)}.</footer>`;
+    folha.innerHTML = `<header><h1>Brindes ${esc(emp || (m && !m.padrao && !m.arquivo ? m.nome : 'personalizados'))}</h1><img src="img/logo-40watts.png" alt="40 Watts Brindes"></header><ul>` + itens.map(i => { const p = Loja.prod(i.id), c = Loja.corDe(p, i.cor); return `<li><div class="quadro">${peca(p, c, { alt: p.nome, preguica: false, grande: true })}</div><strong>${esc(p.nome)}</strong><br>${i.qtd} un., ${esc(c.nome.toLowerCase())}<br>Cód. ${esc(p.cod)}${i.kit ? `<br>${esc(i.kit)}` : ''}${logo(i) ? `<br>Logo: ${esc(logo(i))}` : ''}</li>`; }).join('') + `</ul><footer>Simulação ilustrativa da aplicação da marca. ${esc(Loja.dados.loja.nome)}, ${esc(Loja.dados.loja.telefone)}.</footer>`;
     await Promise.all($$('img', folha).map(i => i.decode().catch(() => {}))); window.print();
   });
   g.addEventListener('click', e => {

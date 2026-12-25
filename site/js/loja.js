@@ -23,6 +23,15 @@
     catch (e) { return inflar(await buscar('dados/vitrine.json')); }
   })();
 
+  /* Foto que não abre: tenta os outros tamanhos do fornecedor antes de pôr o símbolo da loja no lugar */
+  document.addEventListener('error', e => {
+    const i = e.target; if (!i || i.tagName !== 'IMG' || i.dataset.falta === 'fim') return;
+    const u = i.currentSrc || i.src, m = /\/img\/produtos\/([123])\//.exec(u), ja = (i.dataset.falta || '').split('');
+    if (m && !ja.includes(m[1])) ja.push(m[1]);
+    const outro = m && ['2', '1', '3'].find(n => !ja.includes(n)); i.removeAttribute('srcset');
+    if (outro) { i.dataset.falta = ja.join(''); i.src = u.replace(/(\/img\/produtos\/)\d\//, `$1${outro}/`); } else { i.dataset.falta = 'fim'; i.src = 'img/logo-40watts.png'; i.classList.add('sem-foto'); const f = i.closest('.peca'); if (f) f.classList.add('sem-marca'); }
+  }, true);
+
   window.Loja = {
     pronta, semAcento,
     get dados() { return V; },
