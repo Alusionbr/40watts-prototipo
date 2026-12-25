@@ -268,3 +268,7 @@ main:focus{outline:0}
   .barra .forte{background:var(--vinho);color:#fff}
 }
 .pedido-foto[data-vazia]{background:none}
+@media (max-width:900px){
+  .produto-fotos{align-content:end}
+  .produto-palco.acompanha{position:fixed;z-index:15;inset:var(--topo) 0 auto;height:36dvh;min-height:0;box-shadow:0 10px 18px rgb(36 16 25/.18)}
+}

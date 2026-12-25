@@ -24,6 +24,15 @@
     if (foto) { palco.innerHTML = `<img class="detalhe" src="${Loja.foto(det.galeria[foto - 1], 3)}" alt="Detalhe de ${esc(p.nome)}">`; }
     else { palco.innerHTML = peca(p, c, { alt: `${p.nome} ${c.nome} com a sua marca`, preguica: false, grande: true }); alca.mostrar(); }
   }
+  /* No celular, os controles ficam abaixo da foto. Enquanto a pessoa ajusta a logo, a foto acompanha no alto da tela */
+  const fotos = $('.produto-fotos'), estreita = matchMedia('(max-width:900px)');
+  function acompanhar() {
+    const topo = $('.topo').offsetHeight, alto = Math.round(innerHeight * .36), caixa = $('.ajuste').getBoundingClientRect(), preso = palco.classList.contains('acompanha');
+    const deve = estreita.matches && fotos.getBoundingClientRect().bottom < topo + alto && caixa.height > 0 && caixa.top < innerHeight - 120 && caixa.bottom > topo + alto + 60;
+    if (deve === preso) return;
+    fotos.style.minHeight = deve ? fotos.offsetHeight + 'px' : ''; palco.style.setProperty('--topo', topo + 'px'); palco.classList.toggle('acompanha', deve);
+  }
+  addEventListener('scroll', acompanhar, { passive: true }); addEventListener('resize', acompanhar);
   /* Separado da foto para não interromper quem já está arrastando a logo quando a ficha chega */
   function dados() {
     $('#cor-nome').textContent = c.nome.toLowerCase() + (c.semFoto ? ' (foto de outra cor)' : '');

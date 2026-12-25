@@ -82,7 +82,7 @@
 .editor-dados{padding:22px 28px;display:flex;flex-direction:column;gap:18px;overflow:auto}
 .editor-dados h2{font-size:2rem}
 .editor-dados .somar{padding:0 24px;margin-top:auto;flex:none}
-@media (max-width:760px){.editor{height:calc(100dvh - 20px)}.editor-corpo{display:flex;flex-direction:column}.editor-palco{flex:1}.editor-dados{padding:14px 18px;gap:10px}.editor-dados h2{font-size:1.5rem}}
+@media (max-width:760px){.editor{height:calc(100dvh - 20px)}.editor-corpo{display:flex;flex-direction:column}.editor-palco{flex:0 0 40%}.editor-dados{flex:1;min-height:0;padding:14px 18px;gap:10px}.editor-dados h2{font-size:1.5rem}}
 .painel form{display:grid;gap:clamp(16px,2.3vh,24px)}
 .painel .provador{padding:0;max-width:none;background:none}
 .ocasioes>div{display:contents}
